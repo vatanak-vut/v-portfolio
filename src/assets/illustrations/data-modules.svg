@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Abstract data storage and pipeline modules illustration">
+  <rect width="640" height="420" fill="#f3f2ea" />
+  <rect x="0" y="0" width="640" height="420" fill="#0f0f11" opacity="0.06" />
+  <rect x="48" y="56" width="544" height="308" fill="#0f0f11" />
+  <rect x="86" y="96" width="140" height="228" fill="#d6fc00" stroke="#f3f2ea" stroke-width="4" />
+  <rect x="250" y="96" width="140" height="228" fill="#fd6817" stroke="#f3f2ea" stroke-width="4" />
+  <rect x="414" y="96" width="140" height="228" fill="#013ffd" stroke="#f3f2ea" stroke-width="4" />
+  <rect x="110" y="130" width="92" height="22" fill="#0f0f11" />
+  <rect x="110" y="168" width="72" height="12" fill="#0f0f11" />
+  <rect x="110" y="194" width="84" height="12" fill="#0f0f11" />
+  <rect x="274" y="130" width="92" height="22" fill="#0f0f11" />
+  <rect x="274" y="168" width="78" height="12" fill="#f3f2ea" />
+  <rect x="274" y="194" width="64" height="12" fill="#0f0f11" />
+  <rect x="438" y="130" width="92" height="22" fill="#f3f2ea" />
+  <rect x="438" y="168" width="74" height="12" fill="#d6fc00" />
+  <rect x="438" y="194" width="86" height="12" fill="#f3f2ea" />
+  <circle cx="156" cy="274" r="22" fill="#fc03c2" stroke="#0f0f11" stroke-width="4" />
+  <circle cx="320" cy="274" r="22" fill="#f3f2ea" stroke="#0f0f11" stroke-width="4" />
+  <circle cx="484" cy="274" r="22" fill="#d6fc00" stroke="#0f0f11" stroke-width="4" />
+</svg>

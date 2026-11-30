@@ -1,11 +1,20 @@
+import { AboutSection } from '../components/home/AboutSection.jsx'
+import { CtaSection } from '../components/home/CtaSection.jsx'
+import { HeroSection } from '../components/home/HeroSection.jsx'
+import { TechnologySection } from '../components/home/TechnologySection.jsx'
+import { TimelineSection } from '../components/home/TimelineSection.jsx'
+import { VideoSection } from '../components/home/VideoSection.jsx'
+import { aboutData, ctaData, heroData, technologyData, timelineData, videoData } from '../data/homeContent.js'
+
 export function HomePage() {
   return (
     <main id="main-content" className="page page--home">
-      <section className="page-intro content-wrap" aria-labelledby="home-title">
-        <p className="eyebrow">Page scaffold</p>
-        <h1 id="home-title">Home</h1>
-        <p className="page-intro__note">Portfolio content will be added after it is confirmed.</p>
-      </section>
+      <HeroSection data={heroData} />
+      <AboutSection data={aboutData} />
+      <VideoSection data={videoData} />
+      <TechnologySection data={technologyData} />
+      <CtaSection data={ctaData} />
+      <TimelineSection data={timelineData} />
     </main>
   )
 }
