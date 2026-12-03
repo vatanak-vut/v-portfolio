@@ -1,15 +1,21 @@
+import './GamesPage.css'
+import { ProjectCard } from '../components/ProjectCard.jsx'
+import { projects } from '../data/projectsContent.js'
+
 export function GamesPage() {
   return (
     <main id="main-content" className="page page--games">
       <section className="page-intro content-wrap" aria-labelledby="games-title">
-        <p className="eyebrow">Page scaffold</p>
+        <p className="eyebrow">Selected work</p>
         <h1 id="games-title">Games</h1>
-        <p className="page-intro__note">No projects are shown until they are approved for this portfolio.</p>
+        <p className="page-intro__note">Projects will appear here as they are approved for this portfolio.</p>
       </section>
-      <section className="games-scaffold content-wrap" aria-label="Games page structure">
-        <div className="games-scaffold__slot" aria-hidden="true" />
-        <div className="games-scaffold__slot" aria-hidden="true" />
-        <div className="games-scaffold__slot" aria-hidden="true" />
+      <section className="project-grid content-wrap" aria-label="Selected projects">
+        {projects.length > 0 ? projects.map((project) => (
+          <ProjectCard key={project.id} project={project} />
+        )) : (
+          <p className="project-grid__empty">No projects are published here yet.</p>
+        )}
       </section>
     </main>
   )

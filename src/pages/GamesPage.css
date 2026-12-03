@@ -1,0 +1,29 @@
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(1rem, 2vw, 2rem);
+  padding-bottom: var(--space-section);
+}
+
+.project-grid__empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: var(--border-strong);
+  box-shadow: var(--shadow-offset);
+  background: var(--color-paper-bright);
+  line-height: 1.6;
+}
+
+@media (min-width: 40.0625rem) and (max-width: 64rem) {
+  .project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  .project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
