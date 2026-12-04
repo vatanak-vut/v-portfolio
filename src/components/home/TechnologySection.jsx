@@ -8,10 +8,6 @@ export function TechnologyCard({ card }) {
         <h3 className="tech-card__title">{card.title}</h3>
         <p className="tech-card__subtitle">{card.subtitle}</p>
         <p className="tech-card__desc">{card.description}</p>
-        <a className="tech-card__link" href={card.href}>
-          <span>{card.ctaLabel}</span>
-          <span aria-hidden="true">→</span>
-        </a>
       </div>
     </article>
   )
