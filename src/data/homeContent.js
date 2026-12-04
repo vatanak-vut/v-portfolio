@@ -9,44 +9,43 @@ export const announcementData = {
 }
 
 export const heroData = {
-  headingLines: ['[YOUR NAME]', 'JAVA BACKEND', 'PORTFOLIO.'],
-  subtitle: '[LOCATION PLACEHOLDER] · [ROLE OR ACADEMIC STATUS PLACEHOLDER]',
+  headingLines: ['VATANAK VUT', 'ASPIRING JAVA BACKEND', 'DEVELOPER'],
+  subtitle: 'COMPUTER SCIENCE AND ENGINEERING · RUPP',
   introSegments: [
-    { text: 'Original Java Backend Developer portfolio layout awaiting owner copy. Highlight ', highlight: false },
-    { text: '[core backend focus placeholder]', highlight: true },
-    { text: ' and ', highlight: false },
-    { text: '[key engineering strengths placeholder]', highlight: true },
-    { text: ' once confirmed.', highlight: false },
+    { text: 'Computer Science and Engineering student building ', highlight: false },
+    { text: 'backend applications with Java and Spring Boot', highlight: true },
+    { text: ', with a focus on ', highlight: false },
+    { text: 'REST APIs, databases, and reliable backend systems.', highlight: true },
   ],
   primaryCta: {
-    label: 'Explore Stack',
+    label: 'EXPLORE MY SKILLS',
     href: '#technology',
   },
   secondaryCta: {
-    label: 'Projects Scaffold',
-    href: '/games',
+    label: 'VIEW MY EXPERIENCE',
+    href: '#timeline',
   },
   slides: [
     {
       id: '01',
-      tag: '[SLIDE 01 · ARCHITECTURE]',
+      tag: '01 · BACKEND ARCHITECTURE',
       image: backendArchitectureImg,
       alt: 'Portfolio-owned geometric schematic representing backend service architecture',
-      caption: '[Placeholder 01: Owner-approved backend architecture highlight]',
+      caption: 'Exploring how backend services are structured and connected.',
     },
     {
       id: '02',
-      tag: '[SLIDE 02 · API LAYERS]',
+      tag: '02 · API DEVELOPMENT',
       image: apiLayersImg,
       alt: 'Portfolio-owned geometric schematic representing layered API endpoints',
-      caption: '[Placeholder 02: Owner-approved API design highlight]',
+      caption: 'Exploring REST API design and communication between services.',
     },
     {
       id: '03',
-      tag: '[SLIDE 03 · DATA FLOW]',
+      tag: '03 · DATABASE DESIGN',
       image: dataModulesImg,
       alt: 'Portfolio-owned geometric schematic representing modular data storage',
-      caption: '[Placeholder 03: Owner-approved data & persistence highlight]',
+      caption: 'Exploring database structure, relationships, and data flow.',
     },
   ],
 }
