@@ -1,7 +1,38 @@
+import { contactData } from '../data/contactContent.js'
+
 export function Footer() {
   return (
-    <footer id="contact" className="site-footer" aria-label="Site footer">
+    <footer className="site-footer" aria-label="Site footer">
       <div className="content-wrap site-footer__inner">
+        <section id="contact" className="contact-panel" aria-labelledby="contact-heading">
+          <div className="contact-panel__intro">
+            <p className="contact-panel__label">{contactData.label}</p>
+            <h2 id="contact-heading" className="contact-panel__heading">
+              {contactData.heading}
+            </h2>
+            <p className="contact-panel__text">{contactData.intro}</p>
+          </div>
+
+          <ul className="contact-panel__links">
+            {contactData.links.map((link) => (
+              <li key={link.id}>
+                <a
+                  className={`contact-link contact-link--${link.tone}`}
+                  href={link.href}
+                  {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                >
+                  <span className="contact-link__label">{link.label}</span>{' '}
+                  <span className="contact-link__value">{link.value}</span>
+                  <span className="contact-link__icon" aria-hidden="true">
+                    {link.external ? '↗' : '→'}
+                  </span>
+                  {link.external ? <span className="visually-hidden"> (opens in a new tab)</span> : null}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <div className="site-footer__top">
           <div className="site-footer__brand">
             <a className="site-footer__mark" href="/" aria-label="Back to top">
@@ -23,32 +54,7 @@ export function Footer() {
                 <li><a href="/games">Games</a></li>
               </ul>
             </div>
-
-            <div className="site-footer__col">
-              <h2>Profiles</h2>
-              <ul>
-                <li><span className="site-footer__pending">GitHub · [URL pending]</span></li>
-                <li><span className="site-footer__pending">LinkedIn · [URL pending]</span></li>
-                <li><span className="site-footer__pending">Resume · [Link pending]</span></li>
-              </ul>
-            </div>
-
-            <div className="site-footer__col">
-              <h2>Contact</h2>
-              <ul>
-                <li><span className="site-footer__pending">Email · [email pending]</span></li>
-                <li><span className="site-footer__pending">Location · [city pending]</span></li>
-                <li><span className="site-footer__pending">Availability · [status pending]</span></li>
-              </ul>
-            </div>
           </div>
-        </div>
-
-        <div className="site-footer__notice">
-          <span className="site-footer__badge">TEMPLATE STATUS</span>
-          <p>
-            Visual design structure adapted from reference layout. All personal details, dates, project entries, and contact destinations are placeholders awaiting owner confirmation.
-          </p>
         </div>
 
         <div className="site-footer__bottom">

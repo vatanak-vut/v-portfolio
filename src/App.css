@@ -919,6 +919,11 @@
   gap: 1rem;
 }
 
+/* The global cobalt focus ring matches the CTA background; lime keeps focus visible (~5.6:1). */
+.cta-box :focus-visible {
+  outline-color: var(--color-lime);
+}
+
 /* 8. Calendar / Timeline */
 .timeline-section {
   position: relative;
@@ -1117,6 +1122,104 @@
   gap: 2.5rem;
 }
 
+/* The global cobalt focus ring is low-contrast on ink (~2.9:1); lime is clearly visible. */
+.site-footer :focus-visible {
+  outline-color: var(--color-lime);
+}
+
+/* Contact panel (#contact) */
+.contact-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 2.5rem;
+  align-items: end;
+  padding-bottom: clamp(2.5rem, 5vw, 3.5rem);
+  border-bottom: 1px solid rgb(243 242 234 / 14%);
+}
+
+.contact-panel__label {
+  margin: 0 0 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-lime);
+}
+
+.contact-panel__heading {
+  margin-bottom: 1rem;
+  font-size: clamp(2.75rem, 7vw, 5rem);
+  text-transform: uppercase;
+}
+
+.contact-panel__text {
+  max-width: 26rem;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: rgb(243 242 234 / 72%);
+}
+
+.contact-panel__links {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-link {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border: var(--border-width) solid var(--color-paper-bright);
+  box-shadow: 0.35rem 0.35rem 0 var(--color-paper-bright);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.contact-link--lime {
+  background: var(--color-lime);
+}
+
+.contact-link--magenta {
+  background: var(--color-magenta);
+}
+
+.contact-link--orange {
+  background: var(--color-orange);
+}
+
+.contact-link:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 0.5rem 0.5rem 0 var(--color-paper-bright);
+}
+
+.contact-link:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0.2rem 0.2rem 0 var(--color-paper-bright);
+}
+
+.contact-link__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.contact-link__value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.contact-link__icon {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
 .site-footer__top {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -1165,13 +1268,9 @@
   list-style: none;
 }
 
-.site-footer__col a,
-.site-footer__pending {
+.site-footer__col a {
   font-size: 0.8rem;
   line-height: 1.5;
-}
-
-.site-footer__col a {
   text-decoration: none;
 }
 
@@ -1180,41 +1279,13 @@
   text-decoration: underline;
 }
 
-.site-footer__pending {
-  color: rgb(243 242 234 / 68%);
-}
-
-.site-footer__notice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-  padding-block: 1.25rem;
-  border-block: 1px solid rgb(243 242 234 / 14%);
-}
-
-.site-footer__badge {
-  padding: 0.35rem 0.65rem;
-  background: var(--color-cobalt-bright);
-  color: var(--color-paper-bright);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-.site-footer__notice p {
-  flex: 1 1 20rem;
-  margin: 0;
-  font-size: 0.75rem;
-  line-height: 1.6;
-  color: rgb(243 242 234 / 72%);
-}
-
 .site-footer__bottom {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(243 242 234 / 14%);
   font-size: 0.72rem;
   color: rgb(243 242 234 / 58%);
 }
@@ -1301,7 +1372,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .site-footer__top {
+  .site-footer__top,
+  .contact-panel {
     grid-template-columns: 1fr;
   }
 }
@@ -1370,6 +1442,26 @@
   .timeline-education-list,
   .site-footer__columns {
     grid-template-columns: 1fr;
+  }
+
+  .contact-link {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'label icon'
+      'value icon';
+    gap: 0.25rem 1rem;
+  }
+
+  .contact-link__label {
+    grid-area: label;
+  }
+
+  .contact-link__value {
+    grid-area: value;
+  }
+
+  .contact-link__icon {
+    grid-area: icon;
   }
 
   .video-frame__tape {

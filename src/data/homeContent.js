@@ -122,19 +122,13 @@ export const technologyData = {
 }
 
 export const ctaData = {
-  headingLines: [
-    '[FEATURED PROJECT OR',
-    'AVAILABILITY CTA',
-    'PLACEHOLDER].',
-  ],
+  headingLines: ['HAVE AN IDEA?', "LET'S BUILD SOMETHING GREAT."],
   primaryAction: {
-    label: '[Primary CTA Pending]',
+    label: 'GET IN TOUCH',
     href: '#contact',
   },
-  secondaryAction: {
-    label: 'View Games Route',
-    href: '/games',
-  },
+  // Optional; omitted while /games has no published projects.
+  secondaryAction: null,
 }
 
 export const timelineData = {

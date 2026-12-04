@@ -14,8 +14,9 @@ export function CtaSection({ data }) {
 
           <h2 id="cta-heading" className="cta-box__heading">
             {data.headingLines.map((line) => (
+              // Trailing space keeps the lines separated in the accessible name.
               <span key={line} className="cta-box__line">
-                {line}
+                {line}{' '}
               </span>
             ))}
           </h2>
@@ -23,12 +24,14 @@ export function CtaSection({ data }) {
           <div className="cta-box__actions">
             <Button href={data.primaryAction.href} variant="primary">
               <span>{data.primaryAction.label}</span>
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">↓</span>
             </Button>
-            <Button href={data.secondaryAction.href} variant="lime">
-              <span>{data.secondaryAction.label}</span>
-              <span aria-hidden="true">→</span>
-            </Button>
+            {data.secondaryAction ? (
+              <Button href={data.secondaryAction.href} variant="lime">
+                <span>{data.secondaryAction.label}</span>
+                <span aria-hidden="true">→</span>
+              </Button>
+            ) : null}
           </div>
         </div>
       </div>
