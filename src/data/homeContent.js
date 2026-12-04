@@ -144,35 +144,36 @@ export const ctaData = {
 }
 
 export const timelineData = {
-  heading: 'TIMELINE',
-  items: [
+  heading: 'EXPERIENCE & EDUCATION',
+  experienceHeading: 'EXPERIENCE',
+  educationHeading: 'EDUCATION',
+  experience: [
     {
-      step: '1',
+      id: 'funifun',
+      organization: 'FUNIFUN!',
+      role: 'Customer Service Associate / Technical Support',
+      period: 'June 2025 – September 2026',
+      status: 'Previous experience',
       tone: 'lime',
-      period: '[DATE / PERIOD 01]',
-      description: '[Milestone 01 title, organization, and verified context placeholder]',
-      tag: 'MILESTONE 01 PLACEHOLDER',
     },
     {
-      step: '2',
+      id: 'scholarar',
+      organization: 'Scholarar',
+      role: 'Data Entry',
+      period: '',
+      status: 'Current employment',
       tone: 'orange',
-      period: '[DATE / PERIOD 02]',
-      description: '[Milestone 02 title, organization, and verified context placeholder]',
-      tag: 'MILESTONE 02 PLACEHOLDER',
-    },
-    {
-      step: '3',
-      tone: 'magenta',
-      period: '[DATE / PERIOD 03]',
-      description: '[Milestone 03 title, organization, and verified context placeholder]',
-      tag: 'MILESTONE 03 PLACEHOLDER',
-    },
-    {
-      step: '4',
-      tone: 'paper',
-      period: '[DATE / PERIOD 04]',
-      description: '[Milestone 04 title, organization, and verified context placeholder]',
-      tag: 'MILESTONE 04 PLACEHOLDER',
     },
   ],
+  education: [
+    {
+      id: 'rupp-cse',
+      institution: 'Royal University of Phnom Penh (RUPP)',
+      program: 'Computer Science and Engineering',
+      status: 'Currently studying',
+      tone: 'magenta',
+    },
+  ],
+  learningHeading: 'CERTIFICATIONS & LEARNING',
+  learning: [],
 }

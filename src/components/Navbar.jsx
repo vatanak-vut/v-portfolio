@@ -4,7 +4,7 @@ const navLinks = [
   { href: '/', label: 'Home', page: 'home' },
   { href: '/#about', label: 'About', page: 'about' },
   { href: '/#technology', label: 'Stack', page: 'technology' },
-  { href: '/#timeline', label: 'Timeline', page: 'timeline' },
+  { href: '/#timeline', label: 'Experience & Education', page: 'timeline' },
   { href: '/games', label: 'Games', page: 'games' },
   { href: '/#contact', label: 'Contact', page: 'contact' },
 ]
