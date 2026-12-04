@@ -28,6 +28,8 @@
   --border-strong: var(--border-width) solid var(--color-ink);
   --shadow-offset: 0.35rem 0.35rem 0 var(--color-ink);
   --shadow-card: 0.45rem 0.45rem 0 var(--color-ink);
+  /* Sticky navbar height: .site-nav min-height plus the header's 2px bottom border. */
+  --site-header-height: calc(4.5rem + 2px);
 
   font-family: var(--font-supporting);
   color: var(--color-text);
@@ -45,6 +47,8 @@
 html {
   min-width: 20rem;
   scroll-behavior: smooth;
+  /* Keep in-page anchor targets clear of the sticky navbar. */
+  scroll-padding-top: var(--site-header-height);
 }
 
 body {

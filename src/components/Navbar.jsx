@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const navLinks = [
   { href: '/', label: 'Home', page: 'home' },
@@ -11,6 +11,7 @@ const navLinks = [
 
 export function Navbar({ currentPage = 'home' }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const toggleRef = useRef(null)
 
   useEffect(() => {
     if (!menuOpen) return undefined
@@ -18,6 +19,8 @@ export function Navbar({ currentPage = 'home' }) {
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         setMenuOpen(false)
+        // Return focus to the toggle so keyboard users are not left inside a hidden list.
+        toggleRef.current?.focus()
       }
     }
 
@@ -34,6 +37,7 @@ export function Navbar({ currentPage = 'home' }) {
         </a>
 
         <button
+          ref={toggleRef}
           type="button"
           className="site-nav__toggle"
           aria-expanded={menuOpen}

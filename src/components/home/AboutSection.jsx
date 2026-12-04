@@ -43,8 +43,11 @@ export function AboutSection({ data }) {
           <ul className="about-stats" aria-label="Profile highlights">
             {data.stats.map((stat) => (
               <li key={stat.number} className={`stat-banner stat-banner--${stat.tone}`}>
-                <span className="stat-banner__num">{stat.number}</span>
-                <span className="stat-banner__label">{stat.label}</span>
+                <span className="stat-banner__num" aria-hidden="true">{stat.number}</span>
+                <div className="stat-banner__body">
+                  <h3 className="stat-banner__label">{stat.label}</h3>
+                  {stat.detail ? <p className="stat-banner__detail">{stat.detail}</p> : null}
+                </div>
               </li>
             ))}
           </ul>

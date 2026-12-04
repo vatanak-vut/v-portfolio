@@ -52,26 +52,28 @@ export const heroData = {
 }
 
 export const aboutData = {
-  badge: 'ABOUT [OWNER]',
-  statementStart:
-    '[OWNER BIO HEADLINE PLACEHOLDER] — Computer Science student focused on building ',
-  statementHighlight: 'reliable Java backend systems.',
+  badge: 'ABOUT ME',
+  statementStart: 'Computer Science student passionate about building ',
+  statementHighlight: 'reliable Java backend applications.',
   bioParagraph:
-    '[OWNER BIOGRAPHY PLACEHOLDER] Add a verified summary covering academic background, Java backend focus, engineering approach, and goals once approved by the portfolio owner.',
+    "I'm a Computer Science and Engineering student at the Royal University of Phnom Penh with an interest in backend development. I enjoy building applications with Java and Spring Boot, working with databases, and learning how to design reliable backend systems.",
   stats: [
     {
       number: '01',
-      label: '[PROFILE FACT 01 PLACEHOLDER]',
+      label: 'Education',
+      detail: 'Computer Science and Engineering student at the Royal University of Phnom Penh.',
       tone: 'lime',
     },
     {
       number: '02',
-      label: '[PROFILE FACT 02 PLACEHOLDER]',
+      label: 'Technical Focus',
+      detail: 'Building applications with Java and Spring Boot.',
       tone: 'orange',
     },
     {
       number: '03',
-      label: '[PROFILE FACT 03 PLACEHOLDER]',
+      label: 'Engineering Interests',
+      detail: 'Databases and designing reliable backend systems.',
       tone: 'magenta',
     },
   ],

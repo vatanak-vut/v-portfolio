@@ -96,14 +96,16 @@
 
 /* 2. Navigation */
 .site-header {
-  position: relative;
+  /* Sticky within .site-shell (overflow-x: clip keeps sticky working); the announcement bar scrolls away above it. */
+  position: sticky;
+  top: 0;
   z-index: 20;
   background: var(--color-paper);
   border-bottom: 2px solid var(--color-ink);
 }
 
 .site-nav {
-  min-height: 4.5rem;
+  min-height: calc(var(--site-header-height) - 2px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -549,8 +551,21 @@
   font-size: clamp(1.8rem, 4vw, 3.2rem);
   font-weight: 900;
   line-height: 1.18;
-  max-width: 58rem;
+  max-width: 62rem;
   margin-bottom: 0.6rem;
+  text-wrap: pretty;
+}
+
+/*
+ * Arial Black's inline box is taller than the 1.18 line box, so a full-height
+ * highlight would paint over the previous line's descenders. Start the lime band
+ * 0.2em below the top of the inline box and repeat padding on wrapped fragments.
+ */
+.about-section__statement .highlight-lime {
+  padding: 0 0.22em;
+  background: linear-gradient(transparent 0.2em, var(--color-lime) 0.2em);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .about-section__scribble {
@@ -563,36 +578,37 @@
 .about-section__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: clamp(2rem, 5vw, 4rem);
+  gap: clamp(2rem, 5vw, 4.5rem);
   align-items: start;
 }
 
 .about-section__bio {
-  border-left: 2px solid rgb(251 250 245 / 38%);
-  padding-left: 1.25rem;
-  max-width: 30rem;
+  border-left: 3px solid var(--color-lime);
+  padding-left: clamp(1rem, 2vw, 1.5rem);
+  max-width: 34rem;
 }
 
 .about-section__bio p {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.7;
-  color: rgb(251 250 245 / 92%);
+  font-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.08rem);
+  line-height: 1.75;
+  color: rgb(251 250 245 / 94%);
 }
 
 .about-stats {
   display: grid;
-  gap: 1rem;
+  gap: 1.15rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .stat-banner {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 1.25rem;
-  padding: 0.85rem 1.25rem;
+  gap: clamp(0.9rem, 2vw, 1.35rem);
+  padding: clamp(0.85rem, 1.6vw, 1.1rem) clamp(1rem, 2vw, 1.4rem);
   border: var(--border-strong);
   box-shadow: var(--shadow-offset);
   color: var(--color-ink);
@@ -611,18 +627,35 @@
 }
 
 .stat-banner__num {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-right: clamp(0.9rem, 2vw, 1.35rem);
+  border-right: 2px solid var(--color-ink);
   font-family: var(--font-display);
   font-size: clamp(2.1rem, 3.5vw, 2.75rem);
   line-height: 1;
-  min-width: 2.5rem;
+  /* Fixed digit column so the dividers align across all three cards. */
+  min-width: calc(1.3em + clamp(0.9rem, 2vw, 1.35rem));
+}
+
+.stat-banner__body {
+  min-width: 0;
 }
 
 .stat-banner__label {
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  line-height: 1.4;
+}
+
+.stat-banner__detail {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
 }
 
 .about-section__blob {
@@ -1184,6 +1217,10 @@
     grid-template-columns: 1fr;
   }
 
+  .about-section__bio {
+    max-width: 40rem;
+  }
+
   .technology-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1217,6 +1254,11 @@
     border-top: 2px solid var(--color-ink);
     border-bottom: var(--border-strong);
     box-shadow: 0 0.5rem 0 rgb(15 15 17 / 12%);
+    /* The header is sticky, so keep a tall menu scrollable on short screens. */
+    max-height: calc(100vh - var(--site-header-height));
+    max-height: calc(100dvh - var(--site-header-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .site-nav__links.is-open {
@@ -1237,6 +1279,10 @@
 
   .hero__collage {
     min-height: 19rem;
+  }
+
+  .stat-banner__detail {
+    font-size: 0.8rem;
   }
 
   .hero__frame {
