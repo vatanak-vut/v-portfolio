@@ -9,7 +9,7 @@ export const announcementData = {
 }
 
 export const heroData = {
-  headingLines: ['VATANAK VUT', 'ASPIRING JAVA BACKEND', 'DEVELOPER'],
+  headingLines: ['VATANAK VUT', 'JAVA BACKEND', 'DEVELOPER'],
   subtitle: 'COMPUTER SCIENCE AND ENGINEERING · RUPP',
   introSegments: [
     { text: 'Computer Science and Engineering student building ', highlight: false },
