@@ -41,3 +41,7 @@ export function getPublishedProjects(projectCollection = projects) {
     && project.published === true
   ))
 }
+
+export function findPublishedProject(slug, projectCollection = projects) {
+  return getPublishedProjects(projectCollection).find((project) => project.slug === slug)
+}

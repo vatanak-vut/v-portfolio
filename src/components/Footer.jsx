@@ -51,7 +51,7 @@ export function Footer() {
                 <li><a href="/#about">About</a></li>
                 <li><a href="/#technology">Stack</a></li>
                 <li><a href="/#timeline">Timeline</a></li>
-                <li><a href="/games">Games</a></li>
+                <li><a href="/projects">Projects</a></li>
               </ul>
             </div>
           </div>

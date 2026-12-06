@@ -85,3 +85,9 @@
 .project-card__links a:hover {
   background: var(--color-lime);
 }
+
+.project-card__detail-link {
+  width: fit-content;
+  font-size: 0.8rem;
+  font-weight: 700;
+}

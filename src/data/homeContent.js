@@ -126,7 +126,7 @@ export const ctaData = {
     label: 'GET IN TOUCH',
     href: '#contact',
   },
-  // Optional; omitted while /games has no published projects.
+  // Optional; omitted while /projects has no published projects.
   secondaryAction: null,
 }
 

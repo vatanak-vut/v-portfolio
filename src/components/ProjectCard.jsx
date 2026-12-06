@@ -1,13 +1,11 @@
 import './ProjectCard.css'
 
 export function ProjectCard({ project }) {
-  const { title, description, image, imageAlt, technologies = [], status, links = [] } = project
+  const { title, description, image, imageAlt, technologies = [], status, links = [], slug } = project
 
   return (
     <article className="project-card">
-      <div className="project-card__media">
-        <img src={image} alt={imageAlt} loading="lazy" />
-      </div>
+      {image && <div className="project-card__media"><img src={image} alt={imageAlt || ''} loading="lazy" /></div>}
       <div className="project-card__body">
         <div className="project-card__heading">
           <h2 className="project-card__title">{title}</h2>
@@ -22,10 +20,11 @@ export function ProjectCard({ project }) {
         {links.length > 0 && (
           <ul className="project-card__links" aria-label={`${title} links`}>
             {links.map(({ label, href }) => (
-              <li key={`${label}-${href}`}><a href={href}>{label}</a></li>
+              <li key={`${label}-${href}`}><a href={href} target="_blank" rel="noreferrer">{label}</a></li>
             ))}
           </ul>
         )}
+        {slug && <a className="project-card__detail-link" href={`/projects/${encodeURIComponent(slug)}`}>View project</a>}
       </div>
     </article>
   )
