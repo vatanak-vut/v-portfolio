@@ -17,7 +17,15 @@ function App() {
     return null
   }
   const projectMatch = pathname.match(/^\/projects\/([^/]+)$/)
-  const project = projectMatch ? findPublishedProject(decodeURIComponent(projectMatch[1])) : undefined
+  let slug
+  if (projectMatch) {
+    try {
+      slug = decodeURIComponent(projectMatch[1])
+    } catch (error) {
+      if (!(error instanceof URIError)) throw error
+    }
+  }
+  const project = slug === undefined ? undefined : findPublishedProject(slug)
   const isNotFound = pathname !== '/' && !isProjectsPage && !projectMatch
 
   return (

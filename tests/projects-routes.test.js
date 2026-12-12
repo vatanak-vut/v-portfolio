@@ -278,6 +278,33 @@ test('dot-segment slugs cannot become published project detail routes', async ()
   }
 })
 
+test('project route percent encoding renders the correct page', async () => {
+  for (const path of ['/projects/%', '/projects/%ZZ', '/projects/%E0%A4']) {
+    const page = await browser.newPage()
+    try {
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      // Load the app document before testing a path Vite's HTML fallback may reject.
+      await page.addInitScript((pathname) => {
+        window.history.replaceState(null, '', pathname)
+      }, path)
+      await page.goto(`${origin}/projects`)
+      assert.equal(new URL(page.url()).pathname, path)
+      await page.getByRole('heading', { name: 'Page not found', level: 1 }).waitFor()
+      assert.equal(await page.locator('.page--project-detail').count(), 0, path)
+      assert.deepEqual(errors, [], `${path} page errors`)
+    } finally {
+      await page.close()
+    }
+  }
+
+  await checkRoute('/projects/%66ixture-published', 'Fixture Published Project', 768, {
+    inspect: async (page) => {
+      assert.equal(await page.locator('.page--project-detail').count(), 1)
+    },
+  })
+})
+
 for (const width of [390, 768, 1440, 2650]) {
   test(`route matrix and accessibility at ${width}px`, async () => {
     const listing = await checkRoute('/projects', 'Projects', width, { inspect: inspectListing })
