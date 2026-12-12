@@ -39,7 +39,7 @@ export function Footer() {
               PORTFOLIO
             </a>
             <p className="site-footer__role">
-              Java Backend Developer Portfolio · [Owner details pending]
+              Backend Developer Portfolio
             </p>
           </div>
 
@@ -58,8 +58,8 @@ export function Footer() {
         </div>
 
         <div className="site-footer__bottom">
-          <p>[Owner Name Placeholder] // Vite + React</p>
-          <p>Phase 4 Homepage Implementation</p>
+          <p>© 2026 vcode. Built with curiosity and code.</p>
+          <p>Portfolio UI recreated by Vatanak Vut.</p>
         </div>
       </div>
     </footer>
