@@ -1,15 +1,20 @@
+import { useState } from 'react'
+import { getCardImage } from '../utils/projectAssets.js'
 import './ProjectCard.css'
 
 export function ProjectCard({ project }) {
-  const { title, description, image, imageAlt, technologies = [], status, links = [], slug } = project
+  const { title, description, gallery, technologies = [], developmentStatus, links = [], slug } = project
+  const cardImage = getCardImage(gallery)
+  const [failedSrc, setFailedSrc] = useState()
+  const showImage = cardImage && failedSrc !== cardImage.url
 
   return (
     <article className="project-card">
-      {image && <div className="project-card__media"><img src={image} alt={imageAlt || ''} loading="lazy" /></div>}
+      {showImage && <div className="project-card__media"><img src={cardImage.url} alt={cardImage.alt} loading="lazy" onError={() => setFailedSrc(cardImage.url)} /></div>}
       <div className="project-card__body">
         <div className="project-card__heading">
           <h2 className="project-card__title">{title}</h2>
-          {status && <p className="project-card__status">{status}</p>}
+          {developmentStatus && <p className="project-card__status">{developmentStatus}</p>}
         </div>
         <p className="project-card__description">{description}</p>
         {technologies.length > 0 && (

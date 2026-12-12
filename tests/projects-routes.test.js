@@ -1,43 +1,178 @@
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
-import { resolve } from 'node:path'
+import { randomUUID } from 'node:crypto'
+import { createServer as createNetServer } from 'node:net'
+import { setImmediate } from 'node:timers/promises'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright'
-import process from 'node:process'
+import { createServer as createViteServer } from 'vite'
+import { projects as fixtureProjects } from './fixtures/projectsContent.js'
+import { findPublishedProject, projects as productionProjects, validateProjects } from '../src/data/projectsContent.js'
+import { validateProjectAssets } from '../scripts/validate-project-assets.js'
 
-const origin = 'http://127.0.0.1:4179'
-let server
+const host = '127.0.0.1'
+const identityPath = '/__projects-route-test-identity'
+// Fixture server: vite.test.config.js aliases projectsContent.js to tests/fixtures.
+let origin
+// Production-data server: the unmodified vite.config.js, used for the empty state.
+let productionOrigin
+const servers = new Set()
 let browser
 
-before(async () => {
-  server = spawn(process.execPath, [resolve('node_modules/vite/bin/vite.js'), '--config', 'vite.test.config.js', '--host', '127.0.0.1', '--port', '4179', '--strictPort'], { stdio: 'ignore', shell: false })
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    try { await fetch(origin); break } catch { await new Promise((resolve) => setTimeout(resolve, 200)) }
+/** Ask the OS for a currently free loopback port. */
+function allocatePort() {
+  return new Promise((resolvePort, reject) => {
+    const probe = createNetServer()
+    probe.unref()
+    probe.on('error', reject)
+    probe.listen(0, host, () => {
+      const { port } = probe.address()
+      probe.close((error) => (error ? reject(error) : resolvePort(port)))
+    })
+  })
+}
+
+/**
+ * Start an in-process Vite dev server on an OS-allocated port with strictPort, so Vite
+ * fails instead of silently moving to another port. A random token served only by this
+ * server proves that the responding process is the one this test started. A port taken
+ * between allocation and listen is retried with a fresh port.
+ */
+async function startServer(configFile) {
+  let lastError
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const port = await allocatePort()
+    const token = randomUUID()
+    const server = await createViteServer({
+      configFile,
+      logLevel: 'error',
+      server: { host, port, strictPort: true },
+      plugins: [{
+        name: 'route-test-server-identity',
+        configureServer(viteServer) {
+          viteServer.middlewares.use(identityPath, (_request, response) => {
+            response.setHeader('Content-Type', 'text/plain')
+            response.end(token)
+          })
+        },
+      }],
+    })
+    servers.add(server)
+    try {
+      await server.listen()
+    } catch (error) {
+      lastError = error
+      await server.close()
+      servers.delete(server)
+      if (error?.code === 'EADDRINUSE' || /already in use/i.test(error?.message)) continue
+      throw error
+    }
+    const address = server.httpServer.address()
+    assert.equal(address.port, port, `Vite bound ${address.port} instead of requested port ${port}`)
+    const serverOrigin = `http://${host}:${port}`
+    const response = await fetch(`${serverOrigin}${identityPath}`)
+    assert.equal(response.status, 200, `${configFile} identity endpoint status`)
+    assert.equal(await response.text(), token, `server on port ${port} is not the Vite server started for ${configFile}`)
+    return serverOrigin
   }
+  throw new Error(`Could not start Vite for ${configFile} on a free port: ${lastError?.message}`)
+}
+
+// Wait for every operation before propagating failures to the next lifecycle hook.
+async function settleAll(tasks) {
+  const results = await Promise.allSettled(tasks.map(async (task) => task()))
+  const failures = results.filter((result) => result.status === 'rejected').map((result) => result.reason)
+  if (failures.length === 1) throw failures[0]
+  if (failures.length > 1) throw new AggregateError(failures, 'Multiple route-test lifecycle operations failed')
+  return results.map((result) => result.value)
+}
+
+function closeResources(activeBrowser, activeServers) {
+  return settleAll([
+    () => activeBrowser?.close(),
+    ...Array.from(activeServers, (server) => () => server.close()),
+  ])
+}
+
+before(async () => {
+  const origins = await settleAll([
+    () => startServer('vite.test.config.js'),
+    () => startServer('vite.config.js'),
+  ])
+  ;[origin, productionOrigin] = origins
+  assert.notEqual(origin, productionOrigin)
   browser = await chromium.launch({ channel: 'msedge', headless: true })
 })
 
-after(async () => {
-  await browser?.close()
-  server?.kill()
+// node:test runs after hooks even when before hooks or tests fail.
+after(() => closeResources(browser, servers))
+
+test('waits for a late server before cleaning up after another startup fails', async () => {
+  const startupError = new Error('Controlled startup failure')
+  const activeServers = new Set()
+  let releaseStartup
+  const delayedStartup = new Promise((resolve) => { releaseStartup = resolve })
+  let closed = false
+  const lifecycle = async () => {
+    try {
+      await settleAll([
+        () => { throw startupError },
+        async () => {
+          await delayedStartup
+          activeServers.add({ close: () => { closed = true } })
+        },
+      ])
+    } finally {
+      await closeResources(undefined, activeServers)
+    }
+  }
+
+  const rejection = assert.rejects(lifecycle(), startupError)
+  await setImmediate()
+  releaseStartup()
+  await rejection
+  assert.equal(closed, true)
 })
 
-async function checkRoute(path, expectedHeading, viewport) {
+test('closes every server even if the browser and one server fail to close', async () => {
+  const browserError = new Error('Controlled browser close failure')
+  const serverError = new Error('Controlled server close failure')
+  const activeBrowser = { close: () => { throw browserError } }
+  let closed = false
+  const activeServers = [
+    { close: async () => { throw serverError } },
+    { close: () => { closed = true } },
+  ]
+
+  await assert.rejects(closeResources(activeBrowser, activeServers), (error) => {
+    assert.ok(error instanceof AggregateError)
+    assert.deepEqual(error.errors, [browserError, serverError])
+    return true
+  })
+  assert.equal(closed, true)
+})
+
+async function checkRoute(path, expectedHeading, viewport, { base = origin, inspect } = {}) {
   const page = await browser.newPage({ viewport: { width: viewport, height: 950 } })
   const errors = []
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto(`${origin}${path}`)
-  if (path === '/games') await page.waitForURL(`${origin}/projects`)
+  await page.goto(`${base}${path}`)
+  if (path === '/games') await page.waitForURL(`${base}/projects`)
   await page.getByRole('heading', { name: expectedHeading, level: 1 }).waitFor()
+  if (inspect) await inspect(page)
   const result = await page.evaluate(() => ({
+    url: window.location.pathname,
     width: document.documentElement.scrollWidth,
     client: document.documentElement.clientWidth,
     headings: [...document.querySelectorAll('h1,h2,h3')].map((el) => `${el.tagName}:${el.innerText}`),
     links: [...document.querySelectorAll('a')].map((el) => ({ name: el.innerText.trim() || el.getAttribute('aria-label'), href: el.getAttribute('href') })),
+    ids: [...document.querySelectorAll('[id]')].map((el) => el.id),
+    danglingLabels: [...document.querySelectorAll('[aria-labelledby]')].map((el) => el.getAttribute('aria-labelledby')).filter((id) => !document.getElementById(id)),
   }))
   assert.ok(result.width <= result.client, `${path} overflows at ${viewport}px: ${result.width}px`)
   assert.ok(result.links.every((link) => link.name), `${path} contains an unnamed link`)
+  assert.equal(new Set(result.ids).size, result.ids.length, `${path} has duplicate element IDs`)
+  assert.deepEqual(result.danglingLabels, [], `${path} has aria-labelledby references without targets`)
   assert.deepEqual(errors, [], `${path} browser console errors`)
   if (path === '/projects') {
     await page.keyboard.press('Tab')
@@ -47,15 +182,117 @@ async function checkRoute(path, expectedHeading, viewport) {
   return result
 }
 
+/** Scroll a lazy image into view and assert that the browser decoded it. */
+async function assertImageLoaded(image, expectedAlt) {
+  assert.equal(await image.getAttribute('alt'), expectedAlt)
+  assert.doesNotMatch(await image.getAttribute('src'), /^src\/assets\//, 'gallery path must resolve to a served URL')
+  await image.scrollIntoViewIfNeeded()
+  await image.evaluate((el) => (el.complete && el.naturalWidth > 0) || new Promise((resolve, reject) => {
+    el.addEventListener('load', resolve, { once: true })
+    el.addEventListener('error', () => reject(new Error(`Image failed to load: ${el.src}`)), { once: true })
+  }))
+  assert.ok(await image.evaluate((el) => el.naturalWidth > 0), `${expectedAlt} did not load`)
+}
+
+async function inspectListing(page) {
+  const card = page.locator('article.project-card', { has: page.getByRole('heading', { name: 'Fixture Published Project', level: 2 }) })
+  assert.equal(await card.count(), 1)
+  const images = card.locator('.project-card__media img')
+  assert.equal(await images.count(), 1, 'card should render exactly one screenshot')
+  await assertImageLoaded(images.first(), 'Fixture primary screenshot')
+  assert.equal((await card.locator('.project-card__status').textContent()).trim(), 'Fixture status')
+  assert.equal(await card.getByRole('link', { name: 'View project' }).getAttribute('href'), '/projects/fixture-published')
+}
+
+async function inspectDetail(page) {
+  const region = (name) => page.getByRole('region', { name, exact: true })
+  const text = async (locator) => (await locator.textContent()).replace(/\s+/g, ' ').trim()
+
+  assert.equal(await text(page.locator('.project-detail__status')), 'Fixture status')
+  assert.equal(await text(page.locator('.project-detail__overview')), 'Temporary test fixture card description.')
+
+  const h2s = await page.locator('main h2').allInnerTexts()
+  assert.deepEqual(h2s.map((heading) => heading.trim()), ['Overview', 'Problem', 'Solution', 'Features', 'Implementation', 'Architecture', 'Key decisions', 'Technologies', 'Gallery'])
+  for (const [name, body] of [['Overview', 'Fixture overview text.'], ['Problem', 'Fixture problem text.'], ['Solution', 'Fixture solution text.'], ['Implementation', 'Fixture implementation text.'], ['Architecture', 'Fixture architecture text.']]) {
+    assert.equal(await text(region(name).locator('p')), body, `${name} section`)
+  }
+  assert.deepEqual(await region('Features').locator('li').allInnerTexts(), ['Fixture feature one', 'Fixture feature two'])
+  assert.equal(await text(region('Key decisions').getByRole('heading', { level: 3 })), 'Fixture decision')
+  assert.equal(await text(region('Key decisions').locator('li p')), 'Fixture decision rationale.')
+  assert.deepEqual(await region('Technologies').locator('li').allInnerTexts(), ['Java', 'Fixture technology'])
+
+  const gallery = region('Gallery')
+  assert.deepEqual((await gallery.getByRole('heading', { level: 3 }).allInnerTexts()).map((h) => h.trim()), ['Screenshots', 'Architecture diagrams'])
+  const screenshots = region('Screenshots').locator('img')
+  assert.equal(await screenshots.count(), 2)
+  await assertImageLoaded(screenshots.nth(0), 'Fixture primary screenshot')
+  await assertImageLoaded(screenshots.nth(1), 'Fixture public screenshot')
+  assert.equal(await screenshots.nth(1).getAttribute('src'), '/favic%6Fn.svg')
+  assert.deepEqual(await region('Screenshots').locator('figcaption').allInnerTexts(), ['Fixture screenshot caption'])
+  const diagrams = region('Architecture diagrams').locator('img')
+  assert.equal(await diagrams.count(), 1)
+  await assertImageLoaded(diagrams.first(), 'Fixture architecture diagram')
+  assert.deepEqual(await region('Architecture diagrams').locator('figcaption').allInnerTexts(), ['Fixture architecture caption'])
+
+  const links = page.getByRole('list', { name: 'Project links' }).getByRole('link')
+  const linkData = await links.evaluateAll((anchors) => anchors.map((a) => ({ name: a.innerText.trim(), href: a.getAttribute('href'), target: a.target, rel: a.rel, type: [...a.classList].find((c) => c.startsWith('project-detail__link--')) })))
+  assert.deepEqual(linkData, [
+    { name: 'Fixture repository', href: 'https://example.com/fixture-repository', target: '_blank', rel: 'noopener noreferrer', type: 'project-detail__link--repository' },
+    { name: 'Fixture demo', href: 'https://example.com/fixture-demo', target: '_blank', rel: 'noopener noreferrer', type: 'project-detail__link--demo' },
+  ])
+
+  const times = await page.locator('.project-detail__timeline time').evaluateAll((els) => els.map((el) => ({ dateTime: el.getAttribute('datetime'), text: el.innerText.trim() })))
+  assert.deepEqual(times, [{ dateTime: '0001-01-01', text: 'Jan 1, 1' }, { dateTime: '0099-12-31', text: 'Dec 31, 99' }])
+}
+
+async function inspectEmptyState(page) {
+  assert.equal(await page.locator('article.project-card').count(), 0)
+  assert.equal((await page.locator('.project-grid__empty').innerText()).trim(), 'No projects are published here yet.')
+}
+
+test('route fixture satisfies the approved schema and asset validation', async () => {
+  assert.deepEqual(validateProjects(fixtureProjects), [])
+  assert.deepEqual(await validateProjectAssets(fixtureProjects), [])
+  const hidden = fixtureProjects.filter((project) => project.slug !== 'fixture-published')
+  assert.ok(hidden.every((project) => project.approved === false || project.published === false), 'hidden fixtures must use explicit false flags')
+  assert.ok(hidden.every((project) => typeof project.approved === 'boolean' && typeof project.published === 'boolean'))
+})
+
+test('production project data remains empty', () => {
+  assert.deepEqual(productionProjects, [])
+})
+
+test('dot-segment slugs cannot become published project detail routes', async () => {
+  const published = fixtureProjects.find(({ slug }) => slug === 'fixture-published')
+  const page = await browser.newPage()
+  try {
+    for (const [slug, destination] of [['.', '/projects/'], ['..', '/']]) {
+      assert.throws(() => findPublishedProject(slug, [{ ...published, slug }]), /slug must use lowercase ASCII/)
+      await page.goto(`${origin}/projects/${encodeURIComponent(slug)}`)
+      await page.locator('main').waitFor()
+      assert.equal(new URL(page.url()).pathname, destination)
+      assert.equal(await page.locator('.page--project-detail').count(), 0)
+    }
+  } finally {
+    await page.close()
+  }
+})
+
 for (const width of [390, 768, 1440, 2650]) {
   test(`route matrix and accessibility at ${width}px`, async () => {
-    const listing = await checkRoute('/projects', 'Projects', width)
+    const listing = await checkRoute('/projects', 'Projects', width, { inspect: inspectListing })
     assert.ok(listing.headings.some((heading) => heading.includes('Fixture Published Project')))
     assert.ok(!listing.headings.some((heading) => heading.includes('Fixture Unpublished Project')))
     assert.ok(!listing.headings.some((heading) => heading.includes('Fixture Unapproved Project')))
-    await checkRoute('/games', 'Projects', width)
-    await checkRoute('/projects/fixture-published', 'Fixture Published Project', width)
-    for (const slug of ['missing', 'fixture-unpublished', 'fixture-unapproved']) await checkRoute(`/projects/${slug}`, 'Page not found', width)
+    const redirected = await checkRoute('/games', 'Projects', width)
+    assert.equal(redirected.url, '/projects')
+    await checkRoute('/projects/fixture-published', 'Fixture Published Project', width, { inspect: inspectDetail })
+    for (const slug of ['missing', 'fixture-unpublished', 'fixture-unapproved']) {
+      const result = await checkRoute(`/projects/${slug}`, 'Page not found', width)
+      assert.ok(!result.headings.some((heading) => /Fixture (Unpublished|Unapproved) Project/.test(heading)), `${slug} leaked project content`)
+    }
     await checkRoute('/unknown-route', 'Page not found', width)
+    await checkRoute('/projects', 'Projects', width, { base: productionOrigin, inspect: inspectEmptyState })
+    await checkRoute('/projects/fixture-published', 'Page not found', width, { base: productionOrigin })
   })
 }

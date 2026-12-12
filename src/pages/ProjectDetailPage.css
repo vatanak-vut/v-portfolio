@@ -14,7 +14,7 @@
   padding: 0.4rem 0.65rem;
   border: var(--border-strong);
   background: var(--color-lime);
-  font-family: var(--font-mono);
+  font-family: var(--font-supporting);
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -62,8 +62,71 @@
   box-shadow: var(--shadow-offset);
 }
 
+.project-detail__timeline {
+  margin: 0 0 1rem;
+  font-family: var(--font-supporting);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.project-detail__section h2 {
+  margin-top: 0;
+}
+
+.project-detail__prose {
+  max-width: 52rem;
+  margin: 0;
+  line-height: 1.65;
+}
+
+.project-detail__list {
+  max-width: 52rem;
+  margin: 0;
+  padding-left: 1.25rem;
+  line-height: 1.65;
+}
+
+.project-detail__decisions {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-detail__decisions h3,
+.project-detail__gallery-group h3 {
+  margin: 0 0 0.5rem;
+}
+
+.project-detail__decisions p {
+  max-width: 52rem;
+  margin: 0;
+  line-height: 1.65;
+}
+
+.project-detail__gallery-group + .project-detail__gallery-group {
+  margin-top: 2rem;
+}
+
+.project-detail__gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.5rem;
+}
+
+.project-detail__image {
+  margin: 0;
+}
+
+.project-detail__image figcaption {
+  margin-top: 0.5rem;
+  font-family: var(--font-supporting);
+  font-size: 0.85rem;
+}
+
 .project-detail__tags li {
   padding: 0.5rem 0.75rem;
   border: var(--border-strong);
-  font-family: var(--font-mono);
+  font-family: var(--font-supporting);
 }
