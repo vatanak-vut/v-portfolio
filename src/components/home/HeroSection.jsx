@@ -73,7 +73,7 @@ export function HeroSection({ data }) {
           </div>
         </div>
 
-        <div className="hero__visual" aria-label="Featured visual placeholders">
+        <div className="hero__visual" aria-label="Portfolio introduction">
           <div className="hero__blob" aria-hidden="true" />
           <StarburstOrange />
           <div className="hero__tape" aria-hidden="true" />

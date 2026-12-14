@@ -3,9 +3,9 @@ import backendArchitectureImg from '../assets/illustrations/backend-architecture
 import dataModulesImg from '../assets/illustrations/data-modules.svg'
 
 export const announcementData = {
-  message: '[ANNOUNCEMENT PLACEHOLDER] · Status & availability notice pending owner input',
+  message: 'Open to full-time opportunities and internships.',
   href: '#contact',
-  actionLabel: 'Contact CTA',
+  actionLabel: 'Contact',
 }
 
 export const heroData = {
