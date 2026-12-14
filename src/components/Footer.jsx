@@ -1,5 +1,14 @@
 import { contactData } from '../data/contactContent.js'
 
+function returnToTop(event) {
+  if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+
+  // After native fragment navigation moves focus, finish at the top even during a focus scroll.
+  window.requestAnimationFrame(() => {
+    if (window.location.hash === '#top') window.scrollTo({ top: 0, behavior: 'instant' })
+  })
+}
+
 export function Footer() {
   return (
     <footer className="site-footer" aria-label="Site footer">
@@ -35,7 +44,7 @@ export function Footer() {
 
         <div className="site-footer__top">
           <div className="site-footer__brand">
-            <a className="site-footer__mark" href="/" aria-label="Back to top">
+            <a className="site-footer__mark" href="#top" aria-label="Portfolio, back to top" onClick={returnToTop}>
               PORTFOLIO
             </a>
             <p className="site-footer__role">

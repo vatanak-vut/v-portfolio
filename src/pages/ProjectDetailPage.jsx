@@ -83,7 +83,9 @@ export function ProjectDetailPage({ project }) {
           <ul className="project-detail__links" aria-label="Project links">
             {orderedLinks.map(({ type, label, href }) => (
               <li key={`${type}-${href}`}>
-                <a className={`button ${type === 'demo' ? 'button--primary' : 'button--outline'} project-detail__link--${type}`} href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+                <a className={`button ${type === 'demo' ? 'button--primary' : 'button--outline'} project-detail__link--${type}`} href={href} target="_blank" rel="noopener noreferrer">
+                  {label}<span className="visually-hidden"> (opens in a new tab)</span>
+                </a>
               </li>
             ))}
           </ul>

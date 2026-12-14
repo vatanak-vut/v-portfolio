@@ -25,7 +25,11 @@ export function ProjectCard({ project }) {
         {links.length > 0 && (
           <ul className="project-card__links" aria-label={`${title} links`}>
             {links.map(({ label, href }) => (
-              <li key={`${label}-${href}`}><a href={href} target="_blank" rel="noreferrer">{label}</a></li>
+              <li key={`${label}-${href}`}>
+                <a href={href} target="_blank" rel="noopener noreferrer">
+                  {label}<span className="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              </li>
             ))}
           </ul>
         )}

@@ -8,6 +8,7 @@ import { createServer as createViteServer } from 'vite'
 import { projects as fixtureProjects } from './fixtures/projectsContent.js'
 import { findPublishedProject, projects as productionProjects, validateProjects } from '../src/data/projectsContent.js'
 import { validateProjectAssets } from '../scripts/validate-project-assets.js'
+import { registerPortfolioQualityTests } from './portfolio-quality.js'
 
 const host = '127.0.0.1'
 const identityPath = '/__projects-route-test-identity'
@@ -235,10 +236,12 @@ async function inspectDetail(page) {
   assert.deepEqual(await region('Architecture diagrams').locator('figcaption').allInnerTexts(), ['Fixture architecture caption'])
 
   const links = page.getByRole('list', { name: 'Project links' }).getByRole('link')
-  const linkData = await links.evaluateAll((anchors) => anchors.map((a) => ({ name: a.innerText.trim(), href: a.getAttribute('href'), target: a.target, rel: a.rel, type: [...a.classList].find((c) => c.startsWith('project-detail__link--')) })))
+  assert.match(await links.nth(0).ariaSnapshot(), /Fixture repository \(opens in a new tab\)/)
+  assert.match(await links.nth(1).ariaSnapshot(), /Fixture demo \(opens in a new tab\)/)
+  const linkData = await links.evaluateAll((anchors) => anchors.map((a) => ({ href: a.getAttribute('href'), target: a.target, rel: a.rel, type: [...a.classList].find((c) => c.startsWith('project-detail__link--')) })))
   assert.deepEqual(linkData, [
-    { name: 'Fixture repository', href: 'https://example.com/fixture-repository', target: '_blank', rel: 'noopener noreferrer', type: 'project-detail__link--repository' },
-    { name: 'Fixture demo', href: 'https://example.com/fixture-demo', target: '_blank', rel: 'noopener noreferrer', type: 'project-detail__link--demo' },
+    { href: 'https://example.com/fixture-repository', target: '_blank', rel: 'noopener noreferrer', type: 'project-detail__link--repository' },
+    { href: 'https://example.com/fixture-demo', target: '_blank', rel: 'noopener noreferrer', type: 'project-detail__link--demo' },
   ])
 
   const times = await page.locator('.project-detail__timeline time').evaluateAll((els) => els.map((el) => ({ dateTime: el.getAttribute('datetime'), text: el.innerText.trim() })))
@@ -323,3 +326,5 @@ for (const width of [390, 768, 1440, 2650]) {
     await checkRoute('/projects/fixture-published', 'Page not found', width, { base: productionOrigin })
   })
 }
+
+registerPortfolioQualityTests(() => ({ browser, origin, productionOrigin }))

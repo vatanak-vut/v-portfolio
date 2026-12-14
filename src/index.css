@@ -46,16 +46,15 @@
 }
 
 html {
-  min-width: 20rem;
   scroll-behavior: smooth;
   /* Keep in-page anchor targets clear of the sticky navbar. */
-  scroll-padding-top: var(--site-header-height);
+  scroll-padding-top: var(--sticky-header-offset, var(--site-header-height));
 }
 
 body {
-  min-width: 20rem;
   min-height: 100vh;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 body, button, a {

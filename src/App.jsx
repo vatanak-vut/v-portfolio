@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import './App.css'
 import { AnnouncementBar } from './components/AnnouncementBar.jsx'
 import { Footer } from './components/Footer.jsx'
@@ -31,10 +31,6 @@ function App() {
 
   const pathname = window.location.pathname.replace(/\/+$/, '') || '/'
   const isProjectsPage = pathname === '/projects'
-  if (pathname === '/games') {
-    window.location.replace('/projects')
-    return null
-  }
   const projectMatch = pathname.match(/^\/projects\/([^/]+)$/)
   let slug
   if (projectMatch) {
@@ -45,18 +41,33 @@ function App() {
     }
   }
   const project = slug === undefined ? undefined : findPublishedProject(slug)
-  const isNotFound = pathname !== '/' && !isProjectsPage && !projectMatch
+  const isHome = pathname === '/'
+  const currentPage = isHome ? 'home' : isProjectsPage ? 'projects' : undefined
+  const pageTitle = isProjectsPage ? 'Projects' : project?.title ?? 'Page not found'
+
+  useEffect(() => {
+    if (isHome || pathname === '/games') return undefined
+
+    const siteTitle = document.title
+    document.title = `${pageTitle} | ${siteTitle}`
+    return () => { document.title = siteTitle }
+  }, [isHome, pathname, pageTitle])
+
+  if (pathname === '/games') {
+    window.location.replace('/projects')
+    return null
+  }
 
   return (
-    <div className="site-shell">
+    <div id="top" tabIndex={-1} className="site-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
       <AnnouncementBar
         message={announcementData.message}
         href={announcementData.href}
         actionLabel={announcementData.actionLabel}
       />
-      <Navbar currentPage={isProjectsPage || projectMatch ? 'projects' : 'home'} />
-      {isProjectsPage ? <ProjectsPage /> : project ? <ProjectDetailPage project={project} /> : isNotFound || projectMatch ? <NotFoundPage /> : <HomePage />}
+      <Navbar currentPage={currentPage} />
+      {isHome ? <HomePage /> : isProjectsPage ? <ProjectsPage /> : project ? <ProjectDetailPage project={project} /> : <NotFoundPage />}
       <Footer />
     </div>
   )

@@ -455,7 +455,8 @@
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  white-space: nowrap;
+  max-width: calc(100% - 1.5rem);
+  text-align: left;
 }
 
 .hero__frame.is-active .hero__frame-tag {
@@ -479,12 +480,14 @@
 .hero__slider-nav {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  max-width: 100%;
+  gap: min(0.75rem, 3vw);
 }
 
 .slider-arrow {
   width: 2.35rem;
   height: 2.35rem;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   border: 2px solid var(--color-ink);
@@ -503,12 +506,14 @@
 .slider-bars {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  min-width: 0;
+  gap: min(0.45rem, 2vw);
 }
 
 .slider-bar {
   display: grid;
   align-items: center;
+  min-width: 0;
   width: 2.35rem;
   height: 2.35rem;
   padding: 0;
@@ -530,6 +535,12 @@
 
 .slider-bar:active::before {
   box-shadow: inset 0 0 0 1px var(--color-orange);
+}
+
+@media (forced-colors: active) {
+  .slider-bar.is-active::before {
+    border-width: 4px;
+  }
 }
 
 .hero__slider-meta {
@@ -1404,7 +1415,7 @@
 /* Responsive: tablet (<= 64rem / 1024px) */
 @media (max-width: 64rem) {
   .hero__layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hero__visual {
@@ -1440,8 +1451,19 @@
 
 /* Responsive: mobile nav threshold (<= 56rem / 896px) */
 @media (max-width: 56rem) {
+  .site-nav {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  .site-mark {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
   .site-nav__toggle {
     display: inline-flex;
+    margin-inline-start: auto;
   }
 
   .site-nav__links {
@@ -1450,7 +1472,7 @@
     top: 100%;
     left: 0;
     right: 0;
-    flex-direction: column;
+    flex-flow: column nowrap;
     align-items: stretch;
     gap: 0.25rem;
     padding: 1rem var(--space-gutter);
@@ -1458,11 +1480,11 @@
     border-top: 2px solid var(--color-ink);
     border-bottom: var(--border-strong);
     box-shadow: 0 0.5rem 0 rgb(15 15 17 / 12%);
-    /* The header is sticky, so keep a tall menu scrollable on short screens. */
-    max-height: calc(100vh - var(--site-header-height));
-    max-height: calc(100dvh - var(--site-header-height));
+    max-height: max(0px, calc(100vh - var(--mobile-menu-top, var(--site-header-height))));
+    max-height: max(0px, calc(100dvh - var(--mobile-menu-top, var(--site-header-height))));
     overflow-y: auto;
     overscroll-behavior: contain;
+    scroll-padding-block: 0.5rem;
   }
 
   .site-nav__links.is-open {
@@ -1470,6 +1492,7 @@
   }
 
   .site-nav__links a {
+    max-width: 100%;
     padding: 0.65rem 0.75rem;
   }
 }

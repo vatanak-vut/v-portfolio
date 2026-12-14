@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 const navLinks = [
   { href: '/', label: 'Home', page: 'home' },
@@ -9,9 +9,76 @@ const navLinks = [
   { href: '/#contact', label: 'Contact', page: 'contact' },
 ]
 
-export function Navbar({ currentPage = 'home' }) {
+export function Navbar({ currentPage }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const headerRef = useRef(null)
   const toggleRef = useRef(null)
+  const menuRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const header = headerRef.current
+    const menu = menuRef.current
+    const root = document.documentElement
+    const updateHeader = () => {
+      const { height, bottom } = header.getBoundingClientRect()
+      root.style.setProperty('--sticky-header-offset', `${height}px`)
+      if (menuOpen) header.style.setProperty('--mobile-menu-top', `${Math.ceil(bottom)}px`)
+    }
+
+    const fitMenuToViewport = () => {
+      const { top, bottom } = header.getBoundingClientRect()
+      const toggleHeight = toggleRef.current.offsetHeight
+      // Bring the header to its sticky position when the announcement leaves too little room for the menu.
+      if (top > 0 && toggleHeight > 0 && window.innerHeight - bottom < toggleHeight) {
+        window.scrollBy({ top, behavior: 'instant' })
+      }
+      updateHeader()
+    }
+
+    const handleMenuResize = () => {
+      fitMenuToViewport()
+
+      const focusedLink = document.activeElement
+      if (!menu.contains(focusedLink)) return
+
+      const visibleHeight = menu.clientHeight
+      if (menu.scrollHeight <= visibleHeight) return
+
+      const linkBounds = focusedLink.getBoundingClientRect()
+      const visibleTop = menu.getBoundingClientRect().top + menu.clientTop
+      const { scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(menu)
+      // Leave room for the whole link before reserving space for its focus outline.
+      const maxPadding = Math.max(0, Math.floor((visibleHeight - linkBounds.height) / 2))
+      const topPadding = Math.min(Number.parseFloat(scrollPaddingTop) || 0, maxPadding)
+      const bottomPadding = Math.min(Number.parseFloat(scrollPaddingBottom) || 0, maxPadding)
+      const topOffset = linkBounds.top - visibleTop - topPadding
+      const bottomOffset = linkBounds.bottom - (visibleTop + visibleHeight - bottomPadding)
+      const scrollOffset = topOffset < 0 ? Math.floor(topOffset) : Math.max(0, Math.ceil(bottomOffset))
+
+      if (scrollOffset !== 0) menu.scrollBy({ top: scrollOffset, behavior: 'instant' })
+    }
+
+    const observer = new ResizeObserver(updateHeader)
+    observer.observe(header)
+
+    if (menuOpen) {
+      fitMenuToViewport()
+      const announcement = header.previousElementSibling
+      if (announcement?.matches('.announcement-bar')) observer.observe(announcement)
+      window.addEventListener('scroll', updateHeader, { passive: true })
+      window.addEventListener('resize', handleMenuResize)
+    } else {
+      updateHeader()
+    }
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', updateHeader)
+      window.removeEventListener('resize', handleMenuResize)
+      root.style.removeProperty('--sticky-header-offset')
+      header.style.removeProperty('--mobile-menu-top')
+    }
+  }, [menuOpen])
 
   useEffect(() => {
     if (!menuOpen) return undefined
@@ -54,7 +121,7 @@ export function Navbar({ currentPage = 'home' }) {
   }
 
   return (
-    <header className="site-header">
+    <header className="site-header" ref={headerRef}>
       <nav className="site-nav content-wrap" aria-label="Main navigation" onBlur={handleNavBlur}>
         <a className="site-mark" href="/" aria-label="Portfolio home">
           <span className="site-mark__badge" aria-hidden="true">DEV</span>
@@ -78,6 +145,7 @@ export function Navbar({ currentPage = 'home' }) {
         </button>
 
         <ul
+          ref={menuRef}
           id="primary-navigation-list"
           className={`site-nav__links ${menuOpen ? 'is-open' : ''}`.trim()}
         >
