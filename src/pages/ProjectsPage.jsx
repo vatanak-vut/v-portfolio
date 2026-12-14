@@ -6,7 +6,7 @@ export function ProjectsPage() {
   const publishedProjects = getPublishedProjects(projects)
 
   return (
-    <main id="main-content" className="page page--projects">
+    <main id="main-content" tabIndex={-1} className="page page--projects">
       <section className="page-intro content-wrap" aria-labelledby="projects-title">
         <p className="eyebrow">Selected work</p>
         <h1 id="projects-title">Projects</h1>

@@ -80,14 +80,25 @@
   font-size: 0.78rem;
   font-weight: 700;
   text-underline-offset: 0.2em;
+  transition: background-color var(--motion-quick);
 }
 
-.project-card__links a:hover {
-  background: var(--color-lime);
+.project-card__links a:active {
+  background: var(--color-orange);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-card__links a:hover:not(:active) {
+    background: var(--color-lime);
+  }
 }
 
 .project-card__detail-link {
   width: fit-content;
   font-size: 0.8rem;
   font-weight: 700;
+}
+
+.project-card__detail-link:active {
+  text-decoration-thickness: 2px;
 }

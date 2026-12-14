@@ -7,7 +7,7 @@ import { aboutData, ctaData, heroData, technologyData, timelineData } from '../d
 
 export function HomePage() {
   return (
-    <main id="main-content" className="page page--home">
+    <main id="main-content" tabIndex={-1} className="page page--home">
       <HeroSection data={heroData} />
       <AboutSection data={aboutData} />
       <TechnologySection data={technologyData} />

@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react'
 import './App.css'
 import { AnnouncementBar } from './components/AnnouncementBar.jsx'
 import { Footer } from './components/Footer.jsx'
@@ -10,6 +11,24 @@ import { findPublishedProject } from './data/projectsContent.js'
 import { NotFoundPage } from './pages/NotFoundPage.jsx'
 
 function App() {
+  useLayoutEffect(() => {
+    const { hash } = window.location
+    if (!hash) return
+
+    let targetId
+    try {
+      targetId = decodeURIComponent(hash.slice(1))
+    } catch (error) {
+      if (!(error instanceof URIError)) throw error
+      return
+    }
+
+    // A direct fragment can be resolved only after React has rendered its target.
+    const target = document.getElementById(targetId)
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ behavior: 'instant' })
+  }, [])
+
   const pathname = window.location.pathname.replace(/\/+$/, '') || '/'
   const isProjectsPage = pathname === '/projects'
   if (pathname === '/games') {

@@ -4,7 +4,7 @@ export function Footer() {
   return (
     <footer className="site-footer" aria-label="Site footer">
       <div className="content-wrap site-footer__inner">
-        <section id="contact" className="contact-panel" aria-labelledby="contact-heading">
+        <section id="contact" tabIndex={-1} className="contact-panel" aria-labelledby="contact-heading">
           <div className="contact-panel__intro">
             <p className="contact-panel__label">{contactData.label}</p>
             <h2 id="contact-heading" className="contact-panel__heading">

@@ -28,6 +28,7 @@
   --border-strong: var(--border-width) solid var(--color-ink);
   --shadow-offset: 0.35rem 0.35rem 0 var(--color-ink);
   --shadow-card: 0.45rem 0.45rem 0 var(--color-ink);
+  --motion-quick: 140ms ease;
   /* Sticky navbar height: .site-nav min-height plus the header's 2px bottom border. */
   --site-header-height: calc(4.5rem + 2px);
 
@@ -89,8 +90,12 @@ h1, h2, h3 {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-cobalt-bright);
+  outline: 3px solid var(--focus-ring-color, var(--color-cobalt-bright));
   outline-offset: 3px;
+}
+
+:is(main, section)[tabindex='-1']:focus-visible {
+  outline-offset: -3px;
 }
 
 /* Hidden visually but still announced by screen readers. */
@@ -112,9 +117,7 @@ h1, h2, h3 {
   }
 
   *, *::before, *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
   }
 }

@@ -11,7 +11,7 @@ function StarburstMagenta() {
 
 export function AboutSection({ data }) {
   return (
-    <section id="about" className="about-section" aria-labelledby="about-badge">
+    <section id="about" tabIndex={-1} className="about-section" aria-labelledby="about-badge">
       <div className="content-wrap about-section__inner">
         <div className="about-section__top">
           <span id="about-badge" className="pill-badge pill-badge--lime">

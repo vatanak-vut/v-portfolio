@@ -2,6 +2,7 @@ export function TimelineSection({ data }) {
   return (
     <section
       id="timeline"
+      tabIndex={-1}
       className="timeline-section"
       aria-labelledby="timeline-heading"
     >

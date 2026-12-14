@@ -9,6 +9,10 @@
   font-weight: 700;
 }
 
+.project-detail__back:active {
+  text-decoration-thickness: 2px;
+}
+
 .project-detail__status {
   width: fit-content;
   padding: 0.4rem 0.65rem;

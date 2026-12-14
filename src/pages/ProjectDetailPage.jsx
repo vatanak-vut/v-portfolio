@@ -65,7 +65,7 @@ export function ProjectDetailPage({ project }) {
   )
 
   return (
-    <main id="main-content" className="page page--project-detail">
+    <main id="main-content" tabIndex={-1} className="page page--project-detail">
       <header className="project-detail__hero content-wrap">
         <a className="project-detail__back" href="/projects">← Back to Projects</a>
         {developmentStatus && <p className="project-detail__status">{developmentStatus}</p>}

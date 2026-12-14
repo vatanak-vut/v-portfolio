@@ -17,6 +17,7 @@ export function TechnologySection({ data }) {
   return (
     <section
       id="technology"
+      tabIndex={-1}
       className="technology-section paper-surface"
       aria-labelledby="technology-heading"
     >

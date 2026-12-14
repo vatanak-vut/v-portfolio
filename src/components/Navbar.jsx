@@ -28,9 +28,34 @@ export function Navbar({ currentPage = 'home' }) {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [menuOpen])
 
+  const handleNavBlur = (event) => {
+    if (menuOpen && !event.currentTarget.contains(event.relatedTarget)) {
+      setMenuOpen(false)
+    }
+  }
+
+  const handleNavLinkClick = (event) => {
+    if (!menuOpen || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+
+    setMenuOpen(false)
+
+    const { hash, pathname, search } = event.currentTarget
+    if (!hash || pathname !== window.location.pathname || search !== window.location.search) return
+
+    const target = document.getElementById(hash.slice(1))
+    if (!target) return
+
+    // Wait for native hash navigation and the menu close before aligning with the sticky header.
+    window.requestAnimationFrame(() => {
+      if (window.location.hash !== hash) return
+      target.focus({ preventScroll: true })
+      target.scrollIntoView({ behavior: 'instant' })
+    })
+  }
+
   return (
     <header className="site-header">
-      <nav className="site-nav content-wrap" aria-label="Main navigation">
+      <nav className="site-nav content-wrap" aria-label="Main navigation" onBlur={handleNavBlur}>
         <a className="site-mark" href="/" aria-label="Portfolio home">
           <span className="site-mark__badge" aria-hidden="true">DEV</span>
           <span className="site-mark__text">PORTFOLIO</span>
@@ -63,7 +88,7 @@ export function Navbar({ currentPage = 'home' }) {
                 <a
                   href={href}
                   aria-current={isActive ? 'page' : undefined}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={handleNavLinkClick}
                 >
                   {label}
                 </a>
