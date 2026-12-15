@@ -11,6 +11,7 @@ import { routeShellPaths, staticRouteShells } from '../scripts/static-route-shel
 import { projects as fixtureProjects } from './fixtures/projectsContent.js'
 
 const root = path.resolve(import.meta.dirname, '..')
+const productionUrl = 'https://v-portfolio-xi.vercel.app/'
 const vercel = JSON.parse(await readFile(path.join(root, 'vercel.json'), 'utf8'))
 const packageJson = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'))
 const packageLock = JSON.parse(await readFile(path.join(root, 'package-lock.json'), 'utf8'))
@@ -96,8 +97,11 @@ test('production build emits route shells and no template assets', async () => {
   assert.ok(files.includes('projects/index.html'))
   assert.deepEqual(files.filter((file) => file.startsWith('projects/') && file !== 'projects/index.html'), [],
     'the empty production collection must not emit project detail shells')
-  assert.equal(await readFile(path.join(productionDist, '404.html'), 'utf8'), index)
-  assert.equal(await readFile(path.join(productionDist, 'projects/index.html'), 'utf8'), index)
+  const assetTags = (html) => html.match(/^\s*<(?:script|link)\b[^>]*"\/assets\/[^>]+>.*$/gm)
+  for (const shell of ['404.html', 'projects/index.html']) {
+    const html = await readFile(path.join(productionDist, shell), 'utf8')
+    assert.deepEqual(assetTags(html), assetTags(index), `${shell} uses the same bundle as Home`)
+  }
   assert.deepEqual(files.filter((file) => templateAssets.test(path.basename(file))), [])
   assert.ok(files.every((file) => !file.startsWith('assets/') || /-[\w-]{8}\.\w+$/.test(file)), 'files under /assets must be content-hashed')
 
@@ -106,18 +110,67 @@ test('production build emits route shells and no template assets', async () => {
   assert.ok(!fixtureFiles.some((file) => /fixture-un(published|approved)/.test(file)))
 })
 
-test('built HTML carries favicon and approved metadata only', async () => {
+test('indexable shells have matching canonical and Open Graph URLs', async () => {
+  for (const [directory, file, pathname] of [
+    [productionDist, 'index.html', '/'],
+    [productionDist, 'projects/index.html', '/projects'],
+    [fixtureDist, 'projects/fixture-published/index.html', '/projects/fixture-published'],
+  ]) {
+    const html = await readFile(path.join(directory, file), 'utf8')
+    const url = new URL(pathname, productionUrl).href
+    assert.deepEqual([...html.matchAll(/rel="canonical" href="([^"]+)"/g)].map((match) => match[1]), [url])
+    assert.deepEqual([...html.matchAll(/property="og:url" content="([^"]+)"/g)].map((match) => match[1]), [url])
+  }
+  const notFound = await readFile(path.join(productionDist, '404.html'), 'utf8')
+  assert.doesNotMatch(notFound, /rel="canonical"|property="og:url"/)
+})
+
+test('crawler files reference only canonical indexable routes', async () => {
+  for (const [directory, routePaths] of [
+    [productionDist, ['/', '/projects']],
+    [fixtureDist, ['/', '/projects', '/projects/fixture-published']],
+  ]) {
+    const robots = await readFile(path.join(directory, 'robots.txt'), 'utf8')
+    assert.equal(robots, `User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml', productionUrl).href}\n`)
+    const sitemap = await readFile(path.join(directory, 'sitemap.xml'), 'utf8')
+    assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">\n/)
+    assert.match(sitemap, /<\/urlset>\n$/)
+    const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
+    assert.deepEqual(urls, routePaths.map((route) => new URL(route, productionUrl).href))
+  }
+})
+
+test('production build emits the approved PNG assets at the declared sizes', async () => {
+  for (const [file, width, height] of [
+    ['social-card.png', 1200, 630],
+    ['apple-touch-icon.png', 180, 180],
+  ]) {
+    const png = await readFile(path.join(productionDist, file))
+    assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', file)
+    assert.equal(png.subarray(12, 16).toString('ascii'), 'IHDR', file)
+    assert.equal(png.readUInt32BE(16), width, file)
+    assert.equal(png.readUInt32BE(20), height, file)
+    assert.deepEqual(png, await readFile(path.join(root, 'public', file)))
+  }
+})
+
+test('built homepage carries the approved branding and sharing metadata', async () => {
   const index = await readFile(path.join(productionDist, 'index.html'), 'utf8')
   const title = 'Vatanak Vut | Backend Developer Portfolio'
   const description = 'Portfolio of Vatanak Vut, a Computer Science and Engineering student at RUPP focused on Java backend development.'
+  const image = new URL('social-card.png', productionUrl).href
+  const imageAlt = 'Lowercase v beside Vatanak Vut | Backend Developer Portfolio'
+  assert.match(index, /<link rel="apple-touch-icon" sizes="180x180" href="\/apple-touch-icon\.png" \/>/)
   assert.match(index, /<link rel="icon" type="image\/svg\+xml" href="\/favicon\.svg" sizes="any" \/>/)
   assert.match(index, /<meta name="theme-color" content="#f3f2ea" \/>/)
   for (const [attribute, name, value] of [
     ['name', 'description', description], ['property', 'og:type', 'website'], ['property', 'og:site_name', title],
-    ['property', 'og:title', title], ['property', 'og:description', description], ['name', 'twitter:card', 'summary'],
+    ['property', 'og:title', title], ['property', 'og:description', description], ['name', 'twitter:card', 'summary_large_image'],
     ['name', 'twitter:title', title], ['name', 'twitter:description', description],
+    ['property', 'og:image', image], ['property', 'og:image:type', 'image/png'],
+    ['property', 'og:image:width', '1200'], ['property', 'og:image:height', '630'],
+    ['property', 'og:image:alt', imageAlt], ['name', 'twitter:image', image], ['name', 'twitter:image:alt', imageAlt],
   ]) assert.ok(index.includes(`<meta ${attribute}="${name}" content="${value}" />`), `${name} metadata`)
-  assert.doesNotMatch(index, /rel="canonical"|og:url|og:image|apple-touch-icon/, 'domain-dependent metadata stays deferred')
 
   const favicon = await readFile(path.join(productionDist, 'favicon.svg'), 'utf8')
   assert.match(favicon, /viewBox="0 0 32 32"/)
@@ -126,9 +179,16 @@ test('built HTML carries favicon and approved metadata only', async () => {
 
 test('built HTML and CSS stay within the Content Security Policy', async () => {
   const files = await listFiles(productionDist)
-  const index = await readFile(path.join(productionDist, 'index.html'), 'utf8')
-  assert.deepEqual([...index.matchAll(/<script\b[^>]*>/g)].map(([tag]) => /\bsrc="\/assets\//.test(tag)), [true], 'one external module script')
-  assert.doesNotMatch(index, /<style\b|\sstyle=|\son[a-z]+=|https?:\/\//, 'no inline styles, handlers, or external resources')
+  const htmlFiles = files.filter((file) => file.endsWith('.html'))
+  for (const file of htmlFiles) {
+    const html = await readFile(path.join(productionDist, file), 'utf8')
+    assert.deepEqual([...html.matchAll(/<script\b[^>]*>/g)].map(([tag]) => /\bsrc="\/assets\//.test(tag)), [true], `${file} has one bundled module script`)
+    assert.doesNotMatch(html, /<style\b|\sstyle=|\son[a-z]+=/, `${file} has no inline styles or event handlers`)
+    const resources = html.replace(/<link rel="canonical"[^>]*>/g, '')
+    for (const [, resource] of resources.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
+      assert.match(resource, /^\/(?!\/)/, `${file} loads only same-origin resources`)
+    }
+  }
   for (const file of files.filter((name) => name.endsWith('.css'))) {
     const css = await readFile(path.join(productionDist, file), 'utf8')
     assert.doesNotMatch(css, /@import|@font-face/)
