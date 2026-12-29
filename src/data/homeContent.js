@@ -4,6 +4,7 @@ import bookingArchitectureImg from '../assets/illustrations/booking-architecture
 import bookingConflictImg from '../assets/illustrations/booking-conflict.svg'
 import bookingConstraintImg from '../assets/illustrations/booking-constraint.svg'
 import dataModulesImg from '../assets/illustrations/data-modules.svg'
+import { resumeHref } from './contactContent.js'
 
 export const announcementData = {
   message: 'Open to full-time opportunities and internships.',
@@ -149,6 +150,7 @@ export const ctaData = {
 
 export const timelineData = {
   heading: 'EXPERIENCE & EDUCATION',
+  resumeAction: { label: 'DOWNLOAD RESUME', href: resumeHref },
   experienceHeading: 'EXPERIENCE',
   educationHeading: 'EDUCATION',
   experience: [
@@ -175,7 +177,7 @@ export const timelineData = {
     {
       id: 'rupp-cse',
       institution: 'Royal University of Phnom Penh (RUPP)',
-      program: 'Computer Science and Engineering',
+      program: 'Bachelor of Computer Science and Engineering',
       period: 'Expected graduation: 2029',
       status: 'Currently studying',
       tone: 'magenta',

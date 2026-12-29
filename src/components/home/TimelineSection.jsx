@@ -1,3 +1,5 @@
+import { Button } from '../Button.jsx'
+
 export function TimelineSection({ data }) {
   return (
     <section
@@ -12,6 +14,11 @@ export function TimelineSection({ data }) {
         <h2 id="timeline-heading" className="timeline-section__heading">
           {data.heading}
         </h2>
+
+        <Button className="timeline-section__resume" href={data.resumeAction.href} variant="lime" download>
+          <span>{data.resumeAction.label}</span>
+          <span aria-hidden="true">↓</span>
+        </Button>
 
         <div className="timeline-section__group">
           <h3 className="timeline-section__subheading">{data.experienceHeading}</h3>

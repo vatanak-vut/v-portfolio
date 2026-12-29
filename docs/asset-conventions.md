@@ -1,6 +1,6 @@
 # Assets
 
-Bundled assets live in `src/assets/`, where Vite adds a content hash to each file name. `public/` holds only files that need a fixed URL, such as the favicon and social card.
+Bundled assets live in `src/assets/`, where Vite adds a content hash to each file name. `public/` holds only files that need a fixed URL, such as the favicon, social card, and resume PDF.
 
 | Asset | Source |
 | --- | --- |

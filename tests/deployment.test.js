@@ -228,6 +228,28 @@ test('built HTML and CSS stay within the Content Security Policy', async () => {
   }
 })
 
+test('resume links download the published one-page PDF', async () => {
+  const server = await createServer({ root, configFile: path.join(root, 'vite.config.js'), server: { middlewareMode: true, hmr: false, ws: false }, logLevel: 'error' })
+  try {
+    const [{ resumeHref }, { timelineData }, { TimelineSection }, { Footer }] = await Promise.all([
+      server.ssrLoadModule('/src/data/contactContent.js'),
+      server.ssrLoadModule('/src/data/homeContent.js'),
+      server.ssrLoadModule('/src/components/home/TimelineSection.jsx'),
+      server.ssrLoadModule('/src/components/Footer.jsx'),
+    ])
+    const pdf = await readFile(path.join(root, 'public', resumeHref), 'latin1')
+    assert.ok(pdf.startsWith('%PDF-'))
+    assert.equal(pdf.match(/\/Type \/Page\b/g).length, 1)
+    for (const markup of [renderToStaticMarkup(createElement(TimelineSection, { data: timelineData })), renderToStaticMarkup(createElement(Footer))]) {
+      const link = markup.match(/<a [^>]*\.pdf"[^>]*>/)?.[0]
+      assert.ok(link?.includes(`href="${resumeHref}"`))
+      assert.match(link, / download=/)
+    }
+  } finally {
+    await server.close()
+  }
+})
+
 test('announcement, hero, call to action, and footer use approved copy', async () => {
   const server = await createServer({ root, configFile: path.join(root, 'vite.config.js'), server: { middlewareMode: true, hmr: false, ws: false }, logLevel: 'error' })
   try {
