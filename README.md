@@ -4,6 +4,15 @@ Personal portfolio of Vatanak Vut, a Computer Science and Engineering student at
 
 **Live site:** https://v-portfolio-xi.vercel.app/
 
+![Portfolio homepage with the heading Vatanak Vut, Backend Developer](docs/images/homepage.png)
+
+## Highlights
+
+- Project pages built from validated data records: an invalid published record fails the build
+- A static HTML file, metadata, and sitemap entry for each route, with real 404 responses
+- Strict Content Security Policy, self-hosted font, and no third-party scripts
+- Responsive layouts with keyboard, text-resize, reduced-motion, and forced-colors support, checked in browser tests
+
 ## Stack
 
 - React 19 and JavaScript (JSX)
@@ -38,6 +47,10 @@ The development server runs at http://localhost:3000.
 - `tests/`: content, component, deployment, and browser tests
 
 A project appears on the site only when its record in `src/data/projectsContent.js` has both `approved` and `published` set to `true`. Invalid published records fail the build.
+
+## Credits
+
+The visual style is inspired by the [REPLAY Masters](https://www.replaymasters.eu/) website. The code, copy, and illustrations here were made for this portfolio, and no REPLAY assets are included. Built with AI-assisted development using Claude Code and OpenAI Codex.
 
 ## License
 

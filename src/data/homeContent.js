@@ -132,7 +132,7 @@ export const technologyData = {
 }
 
 export const ctaData = {
-  headingLines: ['HAVE AN IDEA?', "LET'S BUILD SOMETHING GREAT."],
+  headingLines: ['HIRING A JAVA BACKEND DEVELOPER?', "LET'S TALK."],
   primaryAction: {
     label: 'GET IN TOUCH',
     href: '#contact',

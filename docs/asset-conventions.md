@@ -1,18 +1,13 @@
-# Asset organization
+# Assets
 
-Keep imported, portfolio-owned assets under `src/assets/` so Vite can fingerprint and bundle them. Use `public/` only for stable URL-addressed files such as the favicon. Do not copy reference-site assets into the portfolio.
+Bundled assets live in `src/assets/`, where Vite adds a content hash to each file name. `public/` holds only files that need a fixed URL, such as the favicon and social card.
 
-Current original SVG assets:
+| Asset | Source |
+| --- | --- |
+| `src/assets/illustrations/*.svg` | Original diagrams drawn for this portfolio. They are decorative and do not document a real system. |
+| `src/assets/textures/paper-grain.svg` | Original background texture |
+| `src/assets/projects/room-booking-api/*.png` | Screenshots from the [room-booking-api](https://github.com/vatanak-vut/room-booking-api) repository, with made-up names and bookings |
+| `src/assets/projects/room-booking-api/architecture.svg` | Diagram drawn for this portfolio |
+| `src/assets/fonts/anton-latin-400.woff2` | Anton, Latin subset, from Fontsource (SIL Open Font License 1.1, see `anton-OFL.txt`) |
 
-- `src/assets/illustrations/backend-architecture.svg` — geometric schematic used in the hero and technology placeholder cards.
-- `src/assets/illustrations/api-layers.svg` — layered endpoint schematic used in the hero and technology placeholder cards.
-- `src/assets/illustrations/data-modules.svg` — modular data schematic used in the hero and technology placeholder cards.
-- `src/assets/textures/paper-grain.svg` — repeating paper-like CSS texture used by `.paper-surface`.
-
-These are original decorative/illustrative assets created for the portfolio layout. They are not project screenshots and do not represent verified owner projects or capabilities. Treat them as design assets pending visual review, not as final project content.
-
-For future additions, use lowercase kebab-case descriptive names, such as `src/assets/projects/<approved-project-slug>/dashboard-overview.webp`. Avoid generic names, duplicate copies, or filenames that imply unverified project facts. Include meaningful alt text for informative images and empty alt text for decorative images. Record licensing/source details when applicable.
-
-Fonts: `src/assets/fonts/anton-latin-400.woff2` is the Latin subset of Anton, distributed by Fontsource under the SIL Open Font License 1.1 (`anton-OFL.txt`).
-
-Project assets: `src/assets/projects/room-booking-api/` holds three screenshots copied from the owner's public `room-booking-api` repository (made-up names and bookings) and `architecture.svg`, drawn for this portfolio.
+Name new files in lowercase kebab-case and put project images in `src/assets/projects/<slug>/`. Give informative images alt text, and record the source of anything not made for this site.

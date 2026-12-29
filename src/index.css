@@ -1,8 +1,4 @@
-/*
- * Design tokens calibrated to screenshot-confirmed palette categories in docs/research/phase2-design-spec.md.
- * Exact live-DOM computed values from the reference site remain unmeasured; hex values and font stacks
- * here are provisional implementation tokens chosen to match the visual hierarchy and pass WCAG contrast.
- */
+/* Design tokens: palette, type, spacing, borders, and shadows. */
 /* Anton (SIL OFL 1.1, see anton-OFL.txt), Latin subset. */
 @font-face {
   font-family: Anton;

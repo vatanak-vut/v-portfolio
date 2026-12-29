@@ -57,7 +57,7 @@ test('published but unapproved project is hidden', () => {
   assert.deepEqual(getPublishedProjects([createTestProject({ approved: false })]), [])
 })
 
-// Since Phase 7d.1, missing gate flags are invalid records and throw instead of being hidden.
+// Missing gate flags are invalid records and throw instead of being hidden.
 test('project missing approval field is rejected', () => {
   const { approved, ...project } = createTestProject()
   assert.equal(approved, true)

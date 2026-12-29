@@ -1326,7 +1326,7 @@
   margin: 0;
 }
 
-/* Preserved GamesPage scaffold styles (untouched behavior for /games route) */
+/* Page intro, shared by Projects and the not-found page */
 .page-intro {
   padding-block: var(--space-section);
 }

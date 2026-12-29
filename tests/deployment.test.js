@@ -228,13 +228,15 @@ test('built HTML and CSS stay within the Content Security Policy', async () => {
   }
 })
 
-test('announcement and hero use approved copy and labels', async () => {
+test('announcement, hero, call to action, and footer use approved copy', async () => {
   const server = await createServer({ root, configFile: path.join(root, 'vite.config.js'), server: { middlewareMode: true, hmr: false, ws: false }, logLevel: 'error' })
   try {
-    const [{ announcementData, heroData }, { AnnouncementBar }, { HeroSection }] = await Promise.all([
+    const [{ announcementData, ctaData, heroData }, { AnnouncementBar }, { HeroSection }, { CtaSection }, { Footer }] = await Promise.all([
       server.ssrLoadModule('/src/data/homeContent.js'),
       server.ssrLoadModule('/src/components/AnnouncementBar.jsx'),
       server.ssrLoadModule('/src/components/home/HeroSection.jsx'),
+      server.ssrLoadModule('/src/components/home/CtaSection.jsx'),
+      server.ssrLoadModule('/src/components/Footer.jsx'),
     ])
     assert.deepEqual({ ...announcementData }, { message: 'Open to full-time opportunities and internships.', href: '#contact', actionLabel: 'Contact' })
     const announcement = renderToStaticMarkup(createElement(AnnouncementBar, announcementData))
@@ -242,7 +244,12 @@ test('announcement and hero use approved copy and labels', async () => {
     assert.match(announcement, /<a class="announcement-bar__cta" href="#contact"><span>Contact<\/span>/)
     const hero = renderToStaticMarkup(createElement(HeroSection, { data: heroData }))
     assert.match(hero, /class="hero__visual" aria-label="Portfolio introduction"/)
-    assert.doesNotMatch(announcement + hero, /placeholder/i)
+    const cta = renderToStaticMarkup(createElement(CtaSection, { data: ctaData }))
+    assert.match(cta, /HIRING A JAVA BACKEND DEVELOPER\? .*LET&#x27;S TALK\./)
+    assert.match(cta, /href="#contact"[^>]*><span>GET IN TOUCH/)
+    const footer = renderToStaticMarkup(createElement(Footer))
+    assert.match(footer, /<p>© 2026 Vatanak Vut\. Built with React and Vite\.<\/p>/)
+    assert.doesNotMatch(announcement + hero + cta + footer, /placeholder|vcode|recreated/i)
   } finally {
     await server.close()
   }

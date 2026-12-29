@@ -201,7 +201,7 @@ async function checkMenu(page, height, scrollable = height <= 390, linkCount = 6
 
 export function registerPortfolioQualityTests(getEnvironment) {
   for (const [width, height] of viewports) {
-    test('Phase 11 routes and footer at ' + width + ' × ' + height, async () => {
+    test('routes and footer at ' + width + ' × ' + height, async () => {
       const env = getEnvironment()
       const page = await env.browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
       const errors = []
@@ -226,7 +226,7 @@ export function registerPortfolioQualityTests(getEnvironment) {
 
         // Start from Vite's app shell and set the malformed path before React mounts.
         const malformed = '/projects/%E0%A4'
-        const query = '?phase11=malformed'
+        const query = '?reflow=malformed'
         await page.addInitScript(({ path, search }) => {
           if (location.search === search) window.history.replaceState(null, '', path)
         }, { path: malformed, search: query })
@@ -241,11 +241,11 @@ export function registerPortfolioQualityTests(getEnvironment) {
     })
   }
 
-  test('Phase 11 Back to top cancels a pending smooth focus scroll', async () => {
+  test('Back to top cancels a pending smooth focus scroll', async () => {
     const env = getEnvironment()
     const page = await env.browser.newPage({ viewport: { width: 390, height: 440 }, reducedMotion: 'no-preference' })
     try {
-      await visit(page, env, ['/projects?quality=phase11', 'projects', '/projects', true])
+      await visit(page, env, ['/projects?quality=reflow', 'projects', '/projects', true])
       const top = page.getByRole('link', { name: 'Back to top' })
       const positions = await top.evaluate(async (link) => {
         link.focus()
@@ -259,7 +259,7 @@ export function registerPortfolioQualityTests(getEnvironment) {
         return frames
       })
       assert.ok(positions.every((position) => position === 0), positions.join(', '))
-      assert.equal(new URL(page.url()).search, '?quality=phase11')
+      assert.equal(new URL(page.url()).search, '?quality=reflow')
       assert.equal(new URL(page.url()).hash, '#top')
       assert.equal(await page.evaluate(() => document.activeElement.id), 'top')
     } finally {
@@ -268,7 +268,7 @@ export function registerPortfolioQualityTests(getEnvironment) {
   })
 
   for (const scale of [150, 200]) {
-    test('Phase 11 text reflow at ' + scale + '%', async () => {
+    test('text reflow at ' + scale + '%', async () => {
       const env = getEnvironment()
       const page = await env.browser.newPage({ viewport: { width: 390, height: 440 }, reducedMotion: 'reduce' })
       try {
@@ -293,7 +293,7 @@ export function registerPortfolioQualityTests(getEnvironment) {
   }
 
   for (const height of [320, 375, 390, 440]) {
-    test('Phase 11 short menu at 390 × ' + height, async () => {
+    test('short menu at 390 × ' + height, async () => {
       const env = getEnvironment()
       const page = await env.browser.newPage({ viewport: { width: 390, height }, reducedMotion: 'reduce' })
       try {
@@ -306,7 +306,7 @@ export function registerPortfolioQualityTests(getEnvironment) {
   }
 
   for (const height of [320, 375, 390, 440]) {
-    test('Phase 11 open menu resizes between 844 and ' + height + ' px at 200% text size', async () => {
+    test('open menu resizes between 844 and ' + height + ' px at 200% text size', async () => {
       const env = getEnvironment()
       const page = await env.browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
       try {
@@ -336,7 +336,7 @@ export function registerPortfolioQualityTests(getEnvironment) {
   }
 
   for (const [height, scale] of [[320, 100], [375, 100], [390, 100], [440, 100], [320, 200], [578, 200], [580, 200]]) {
-    test('Phase 11 focused menu link survives resizing between 844 and ' + height + ' px at ' + scale + '% text size', async () => {
+    test('focused menu link survives resizing between 844 and ' + height + ' px at ' + scale + '% text size', async () => {
       const env = getEnvironment()
       const page = await env.browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
       try {
@@ -389,7 +389,7 @@ export function registerPortfolioQualityTests(getEnvironment) {
     })
   }
 
-  test('Phase 11 short menu without published projects', async () => {
+  test('short menu without published projects', async () => {
     const env = getEnvironment()
     const page = await env.browser.newPage({ viewport: { width: 390, height: 320 }, reducedMotion: 'reduce' })
     try {
@@ -400,7 +400,7 @@ export function registerPortfolioQualityTests(getEnvironment) {
     }
   })
 
-  test('Phase 11 hero selection in forced colors', async () => {
+  test('hero selection in forced colors', async () => {
     const env = getEnvironment()
     const page = await env.browser.newPage({ forcedColors: 'active' })
     try {
@@ -421,7 +421,7 @@ export function registerPortfolioQualityTests(getEnvironment) {
     }
   })
 
-  test('Phase 11 project and profile links announce new tabs', async () => {
+  test('project and profile links announce new tabs', async () => {
     const env = getEnvironment()
     const page = await env.browser.newPage()
     try {
@@ -436,7 +436,7 @@ export function registerPortfolioQualityTests(getEnvironment) {
     }
   })
 
-  test('Phase 11 metadata uses portfolio and route titles', async () => {
+  test('metadata uses portfolio and route titles', async () => {
     const env = getEnvironment()
     const page = await env.browser.newPage()
     try {

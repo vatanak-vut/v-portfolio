@@ -70,8 +70,7 @@ export function Footer() {
         </div>
 
         <div className="site-footer__bottom">
-          <p>© 2026 vcode. Built with curiosity and code.</p>
-          <p>Portfolio UI recreated by Vatanak Vut.</p>
+          <p>© 2026 Vatanak Vut. Built with React and Vite.</p>
         </div>
       </div>
     </footer>
