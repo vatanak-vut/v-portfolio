@@ -228,7 +228,7 @@ test('built HTML and CSS stay within the Content Security Policy', async () => {
   }
 })
 
-test('resume links download the published one-page PDF', async () => {
+test('resume links open the published one-page PDF in a new tab', async () => {
   const server = await createServer({ root, configFile: path.join(root, 'vite.config.js'), server: { middlewareMode: true, hmr: false, ws: false }, logLevel: 'error' })
   try {
     const [{ resumeHref }, { timelineData }, { TimelineSection }, { Footer }] = await Promise.all([
@@ -243,7 +243,8 @@ test('resume links download the published one-page PDF', async () => {
     for (const markup of [renderToStaticMarkup(createElement(TimelineSection, { data: timelineData })), renderToStaticMarkup(createElement(Footer))]) {
       const link = markup.match(/<a [^>]*\.pdf"[^>]*>/)?.[0]
       assert.ok(link?.includes(`href="${resumeHref}"`))
-      assert.match(link, / download=/)
+      assert.match(link, / target="_blank"/)
+      assert.doesNotMatch(link, / download/)
     }
   } finally {
     await server.close()

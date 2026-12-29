@@ -428,7 +428,7 @@ export function registerPortfolioQualityTests(getEnvironment) {
       for (const route of routes.slice(2, 4)) {
         await visit(page, env, route)
         const newTabs = page.getByRole('link', { name: /\(opens in a new tab\)$/ })
-        assert.equal(await newTabs.count(), 4)
+        assert.equal(await newTabs.count(), 5)
         for (const link of await newTabs.all()) assert.equal(await link.getAttribute('target'), '_blank')
       }
     } finally {

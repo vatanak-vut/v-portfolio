@@ -34,10 +34,9 @@ export const contactData = {
     {
       id: 'resume',
       label: 'Resume',
-      value: 'Download PDF',
+      value: 'View PDF',
       href: resumeHref,
-      external: false,
-      download: true,
+      external: true,
       tone: 'lime',
     },
   ],

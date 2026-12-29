@@ -15,9 +15,10 @@ export function TimelineSection({ data }) {
           {data.heading}
         </h2>
 
-        <Button className="timeline-section__resume" href={data.resumeAction.href} variant="lime" download>
+        <Button className="timeline-section__resume" href={data.resumeAction.href} variant="lime" target="_blank" rel="noopener noreferrer">
           <span>{data.resumeAction.label}</span>
-          <span aria-hidden="true">↓</span>
+          <span aria-hidden="true">↗</span>
+          <span className="visually-hidden"> (opens in a new tab)</span>
         </Button>
 
         <div className="timeline-section__group">

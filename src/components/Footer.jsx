@@ -31,13 +31,12 @@ export function Footer() {
                 <a
                   className={`contact-link contact-link--${link.tone}`}
                   href={link.href}
-                  download={link.download}
                   {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 >
                   <span className="contact-link__label">{link.label}</span>{' '}
                   <span className="contact-link__value">{link.value}</span>
                   <span className="contact-link__icon" aria-hidden="true">
-                    {link.external ? '↗' : link.download ? '↓' : '→'}
+                    {link.external ? '↗' : '→'}
                   </span>
                   {link.external ? <span className="visually-hidden"> (opens in a new tab)</span> : null}
                 </a>

@@ -150,7 +150,7 @@ export const ctaData = {
 
 export const timelineData = {
   heading: 'EXPERIENCE & EDUCATION',
-  resumeAction: { label: 'DOWNLOAD RESUME', href: resumeHref },
+  resumeAction: { label: 'VIEW RESUME', href: resumeHref },
   experienceHeading: 'EXPERIENCE',
   educationHeading: 'EDUCATION',
   experience: [
