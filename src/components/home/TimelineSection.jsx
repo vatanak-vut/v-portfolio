@@ -43,6 +43,7 @@ export function TimelineSection({ data }) {
                 <div>
                   <h4 className="timeline-item__organization">{item.institution}</h4>
                   <p className="timeline-item__role">{item.program}</p>
+                  {item.period ? <p className="timeline-item__period">{item.period}</p> : null}
                   <span className="timeline-item__status">{item.status}</span>
                 </div>
               </li>
