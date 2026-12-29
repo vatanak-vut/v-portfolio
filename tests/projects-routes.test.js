@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { createServer as createNetServer } from 'node:net'
+import path from 'node:path'
 import { setImmediate } from 'node:timers/promises'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright'
@@ -14,9 +16,14 @@ const host = '127.0.0.1'
 const identityPath = '/__projects-route-test-identity'
 // Fixture server: vite.test.config.js aliases projectsContent.js to tests/fixtures.
 let origin
-// Production-data server: the unmodified vite.config.js, used for the empty state.
+// Empty server: projectsContent.js replaced by an empty collection.
+let emptyOrigin
+// Production-data server: the unmodified vite.config.js with the real project records.
 let productionOrigin
 const servers = new Set()
+// Each server gets its own dependency cache, so parallel servers cannot rebuild one another's.
+const cacheRoot = path.resolve(import.meta.dirname, '../node_modules/.vite-route-tests')
+const cacheDirs = new Set()
 let browser
 
 /** Ask the OS for a currently free loopback port. */
@@ -38,16 +45,20 @@ function allocatePort() {
  * server proves that the responding process is the one this test started. A port taken
  * between allocation and listen is retried with a fresh port.
  */
-async function startServer(configFile) {
+async function startServer(configFile, extraPlugins = []) {
+  await mkdir(cacheRoot, { recursive: true })
+  const cacheDir = await mkdtemp(path.join(cacheRoot, 'server-'))
+  cacheDirs.add(cacheDir)
   let lastError
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const port = await allocatePort()
     const token = randomUUID()
     const server = await createViteServer({
       configFile,
+      cacheDir,
       logLevel: 'error',
       server: { host, port, strictPort: true },
-      plugins: [{
+      plugins: [...extraPlugins, {
         name: 'route-test-server-identity',
         configureServer(viteServer) {
           viteServer.middlewares.use(identityPath, (_request, response) => {
@@ -94,18 +105,31 @@ function closeResources(activeBrowser, activeServers) {
   ])
 }
 
+const emptyProjects = {
+  name: 'route-test-empty-projects',
+  enforce: 'pre',
+  resolveId: (source) => (source.includes('projectsContent.js') ? path.resolve(import.meta.dirname, 'fixtures/emptyProjectsContent.js') : null),
+}
+
 before(async () => {
   const origins = await settleAll([
     () => startServer('vite.test.config.js'),
+    () => startServer('vite.config.js', [emptyProjects]),
     () => startServer('vite.config.js'),
   ])
-  ;[origin, productionOrigin] = origins
-  assert.notEqual(origin, productionOrigin)
+  ;[origin, emptyOrigin, productionOrigin] = origins
+  assert.equal(new Set(origins).size, 3)
   browser = await chromium.launch({ channel: 'msedge', headless: true })
 })
 
 // node:test runs after hooks even when before hooks or tests fail.
-after(() => closeResources(browser, servers))
+after(async () => {
+  try {
+    await closeResources(browser, servers)
+  } finally {
+    await Promise.all(Array.from(cacheDirs, (directory) => rm(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })))
+  }
+})
 
 test('waits for a late server before cleaning up after another startup fails', async () => {
   const startupError = new Error('Controlled startup failure')
@@ -261,10 +285,6 @@ test('route fixture satisfies the approved schema and asset validation', async (
   assert.ok(hidden.every((project) => typeof project.approved === 'boolean' && typeof project.published === 'boolean'))
 })
 
-test('production project data remains empty', () => {
-  assert.deepEqual(productionProjects, [])
-})
-
 test('dot-segment slugs cannot become published project detail routes', async () => {
   const published = fixtureProjects.find(({ slug }) => slug === 'fixture-published')
   const page = await browser.newPage()
@@ -322,9 +342,67 @@ for (const width of [390, 768, 1440, 2650]) {
       assert.ok(!result.headings.some((heading) => /Fixture (Unpublished|Unapproved) Project/.test(heading)), `${slug} leaked project content`)
     }
     await checkRoute('/unknown-route', 'Page not found', width)
-    await checkRoute('/projects', 'Projects', width, { base: productionOrigin, inspect: inspectEmptyState })
-    await checkRoute('/projects/fixture-published', 'Page not found', width, { base: productionOrigin })
+    await checkRoute('/projects', 'Projects', width, { base: emptyOrigin, inspect: inspectEmptyState })
+    await checkRoute('/projects/fixture-published', 'Page not found', width, { base: emptyOrigin })
   })
 }
 
-registerPortfolioQualityTests(() => ({ browser, origin, productionOrigin }))
+for (const width of [390, 768, 1440, 2650]) {
+  test(`homepage features projects only when published at ${width}px`, async () => {
+    const projectLinks = (page) => page.locator('a[href="/projects"]').evaluateAll((links) => links.map((link) => (
+      link.closest('.site-nav') ? 'nav' : link.closest('footer') ? 'footer' : link.closest('.hero') ? 'hero' : link.closest('.cta-section') ? 'cta' : 'other'
+    )))
+    await checkRoute('/', /VATANAK VUT/, width, {
+      inspect: async (page) => {
+        const section = page.getByRole('region', { name: 'Featured projects' })
+        assert.deepEqual(await section.getByRole('heading', { level: 3 }).allInnerTexts(), ['Fixture Published Project'])
+        assert.equal(await section.getByRole('link', { name: 'View project' }).getAttribute('href'), '/projects/fixture-published')
+        assert.equal(await page.locator('#about + #projects + #technology').count(), 1)
+        assert.deepEqual(await projectLinks(page), ['nav', 'hero', 'cta', 'footer'])
+        await page.evaluate(() => document.fonts.ready)
+        assert.ok(await page.evaluate(() => [...document.fonts].some((font) => font.family === 'Anton' && font.status === 'loaded')), 'heading font loads')
+      },
+    })
+    for (const path of ['/', '/projects', '/unknown-route']) {
+      await checkRoute(path, path === '/' ? /VATANAK VUT/ : path === '/projects' ? 'Projects' : 'Page not found', width, {
+        base: emptyOrigin,
+        inspect: async (page) => {
+          assert.equal(await page.locator('.featured-projects').count(), 0)
+          assert.deepEqual(await projectLinks(page), [], `${path} links to an empty Projects page`)
+          if (path === '/') assert.equal(await page.locator('.hero__actions a[href="#timeline"]').count(), 1)
+          if (path === '/unknown-route') assert.equal(await page.getByRole('link', { name: 'Back to Home' }).getAttribute('href'), '/')
+        },
+      })
+    }
+  })
+}
+
+for (const width of [390, 768, 1440, 2650]) {
+  test(`production projects render at ${width}px`, async () => {
+    const published = productionProjects.filter((project) => project.approved && project.published)
+    for (const base of ['/', '/projects']) {
+      await checkRoute(base, base === '/' ? /VATANAK VUT/ : 'Projects', width, {
+        base: productionOrigin,
+        inspect: async (page) => {
+          for (const { title, slug, gallery } of published) {
+            const card = page.locator('article.project-card', { has: page.getByRole('heading', { name: title }) })
+            await assertImageLoaded(card.locator('img'), gallery.find((item) => item.category === 'screenshot').alt)
+            assert.equal(await card.getByRole('link', { name: 'View project' }).getAttribute('href'), `/projects/${slug}`)
+          }
+        },
+      })
+    }
+    for (const { title, slug, gallery, links } of published) {
+      await checkRoute(`/projects/${slug}`, title, width, {
+        base: productionOrigin,
+        inspect: async (page) => {
+          assert.equal(await page.locator('.project-detail__image img').count(), gallery.length)
+          for (const { alt } of gallery) await assertImageLoaded(page.getByRole('img', { name: alt, exact: true }), alt)
+          assert.deepEqual(await page.locator('.project-detail__links a').evaluateAll((anchors) => anchors.map((a) => a.getAttribute('href'))), links.map(({ href }) => href))
+        },
+      })
+    }
+  })
+}
+
+registerPortfolioQualityTests(() => ({ browser, origin, emptyOrigin, productionOrigin }))

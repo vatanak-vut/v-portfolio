@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { getPublishedProjects, projects as productionProjects } from '../src/data/projectsContent.js'
+import { formatPageTitle } from '../src/utils/siteMetadata.js'
 
 const productionUrl = 'https://v-portfolio-xi.vercel.app/'
 const socialImageUrl = new URL('social-card.png', productionUrl).href
@@ -18,6 +19,27 @@ export function routeShellPaths(projectCollection = productionProjects) {
     return `projects/${slug}/index.html`
   })
   return ['404.html', 'projects/index.html', ...slugs]
+}
+
+const projectsDescription = 'Projects by Vatanak Vut, a Computer Science and Engineering student at RUPP focused on Java backend development.'
+
+const escapeHtml = (value) => value.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[character])
+
+/** Replace the Home title and description in a shell; a missing tag fails the build. */
+function setPageText(html, { title, description }) {
+  const replaceTag = (source, pattern, value) => {
+    if (!pattern.test(source)) throw new Error(`Route shell is missing ${pattern}`)
+    return source.replace(pattern, (_match, open, close) => `${open}${escapeHtml(value)}${close}`)
+  }
+  let result = replaceTag(html, /(<title>)[^<]*(<\/title>)/, title)
+  for (const name of ['og:title', 'twitter:title']) {
+    result = replaceTag(result, new RegExp(`(<meta (?:name|property)="${name}" content=")[^"]*(")`), title)
+  }
+  if (!description) return result
+  for (const name of ['description', 'og:description', 'twitter:description']) {
+    result = replaceTag(result, new RegExp(`(<meta (?:name|property)="${name}" content=")[^"]*(")`), description)
+  }
+  return result
 }
 
 function addPageMetadata(html, canonicalUrl) {
@@ -49,11 +71,19 @@ export function staticRouteShells(projectCollection = productionProjects) {
       const routeFiles = ['index.html', ...routeShellPaths(projectCollection)]
       const html = await readFile(path.join(outDir, 'index.html'), 'utf8')
       const sitemapEntries = []
+      const pageText = new Map([
+        ['404.html', { title: formatPageTitle('Page not found') }],
+        ['projects/index.html', { title: formatPageTitle('Projects'), description: projectsDescription }],
+        ...getPublishedProjects(projectCollection).map(({ slug, title, description }) => (
+          [`projects/${slug}/index.html`, { title: formatPageTitle(title), description }]
+        )),
+      ])
 
       for (const file of routeFiles) {
         const target = path.join(outDir, file)
+        const pageHtml = pageText.has(file) ? setPageText(html, pageText.get(file)) : html
         if (file === '404.html') {
-          await writeFile(target, html)
+          await writeFile(target, pageHtml)
           continue
         }
 
@@ -61,7 +91,7 @@ export function staticRouteShells(projectCollection = productionProjects) {
         const url = new URL(route, productionUrl).href
         sitemapEntries.push(`  <url><loc>${url}</loc></url>`)
         await mkdir(path.dirname(target), { recursive: true })
-        await writeFile(target, addPageMetadata(html, url))
+        await writeFile(target, addPageMetadata(pageHtml, url))
       }
 
       const sitemap = [

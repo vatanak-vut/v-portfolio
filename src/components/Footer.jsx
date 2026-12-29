@@ -1,4 +1,5 @@
 import { contactData } from '../data/contactContent.js'
+import { getPublishedProjects } from '../data/projectsContent.js'
 
 function returnToTop(event) {
   if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
@@ -10,6 +11,8 @@ function returnToTop(event) {
 }
 
 export function Footer() {
+  const hasProjects = getPublishedProjects().length > 0
+
   return (
     <footer className="site-footer" aria-label="Site footer">
       <div className="content-wrap site-footer__inner">
@@ -60,7 +63,7 @@ export function Footer() {
                 <li><a href="/#about">About</a></li>
                 <li><a href="/#technology">Stack</a></li>
                 <li><a href="/#timeline">Timeline</a></li>
-                <li><a href="/projects">Projects</a></li>
+                {hasProjects ? <li><a href="/projects">Projects</a></li> : null}
               </ul>
             </div>
           </div>

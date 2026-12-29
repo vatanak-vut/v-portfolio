@@ -59,6 +59,12 @@ test('omits the media block when there is no usable screenshot', () => {
   }
 })
 
+test('uses an h2 title by default and the requested level when given', () => {
+  assert.match(render(), /<h2 class="project-card__title">Card fixture<\/h2>/)
+  const markup = renderToStaticMarkup(createElement(ProjectCard, { project: baseProject, headingLevel: 3 }))
+  assert.match(markup, /<h3 class="project-card__title">Card fixture<\/h3>/)
+})
+
 test('renders developmentStatus when present and omits it otherwise', () => {
   assert.match(render({ developmentStatus: 'In progress' }), /<p class="project-card__status">In progress<\/p>/)
   assert.doesNotMatch(render(), /project-card__status/)

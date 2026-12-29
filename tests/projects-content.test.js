@@ -130,10 +130,10 @@ test('unpublished and unapproved records are never publicly returned', () => {
   assert.equal(findPublishedProject('fixture-valid', hidden), undefined)
 })
 
-test('production project collection passes schema and asset validation and stays empty', async () => {
+test('production project collection passes schema and asset validation', async () => {
   assert.deepEqual(validateProjects(productionProjects), [])
   assert.deepEqual(await validateProjectAssets(productionProjects), [])
-  assert.deepEqual(productionProjects, [], 'no projects are approved for this milestone')
+  assert.deepEqual(getPublishedProjects(productionProjects).map(({ slug }) => slug), ['room-booking-api'], 'only owner-approved projects are published')
 })
 
 // Isolated temporary repository root for filesystem edge cases; never touches real assets.

@@ -1,0 +1,46 @@
+.featured-projects {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.featured-projects__heading {
+  margin-bottom: 2.25rem;
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  text-transform: uppercase;
+}
+
+.featured-projects__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: clamp(1rem, 2vw, 2rem);
+}
+
+/* Keep a single project from stretching across the full content width. */
+.featured-projects__grid .project-card {
+  max-width: 40rem;
+}
+
+/* A single project uses the full width, with its image beside the text. */
+@media (min-width: 64rem) {
+  .featured-projects__grid .project-card:only-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
+  }
+
+  .featured-projects__grid .project-card:only-child .project-card__media {
+    align-self: start;
+  }
+
+  .featured-projects__grid .project-card:only-child .project-card__media + .project-card__body {
+    align-content: center;
+    border-left: var(--border-strong);
+  }
+
+  .featured-projects__grid .project-card:only-child .project-card__body:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.featured-projects .button {
+  margin-top: 2rem;
+}

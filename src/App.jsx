@@ -9,6 +9,7 @@ import { HomePage } from './pages/HomePage.jsx'
 import { ProjectDetailPage } from './pages/ProjectDetailPage.jsx'
 import { findPublishedProject } from './data/projectsContent.js'
 import { NotFoundPage } from './pages/NotFoundPage.jsx'
+import { formatPageTitle, siteTitle } from './utils/siteMetadata.js'
 
 function App() {
   useLayoutEffect(() => {
@@ -48,8 +49,7 @@ function App() {
   useEffect(() => {
     if (isHome || pathname === '/games') return undefined
 
-    const siteTitle = document.title
-    document.title = `${pageTitle} | ${siteTitle}`
+    document.title = formatPageTitle(pageTitle)
     return () => { document.title = siteTitle }
   }, [isHome, pathname, pageTitle])
 

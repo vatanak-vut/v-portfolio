@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { getPublishedProjects } from '../data/projectsContent.js'
 
 const navLinks = [
   { href: '/', label: 'Home', page: 'home' },
@@ -10,6 +11,8 @@ const navLinks = [
 ]
 
 export function Navbar({ currentPage }) {
+  const hasProjects = getPublishedProjects().length > 0
+  const visibleLinks = navLinks.filter(({ page }) => page !== 'projects' || hasProjects)
   const [menuOpen, setMenuOpen] = useState(false)
   const headerRef = useRef(null)
   const toggleRef = useRef(null)
@@ -149,7 +152,7 @@ export function Navbar({ currentPage }) {
           id="primary-navigation-list"
           className={`site-nav__links ${menuOpen ? 'is-open' : ''}`.trim()}
         >
-          {navLinks.map(({ href, label, page }) => {
+          {visibleLinks.map(({ href, label, page }) => {
             const isActive = currentPage === page
             return (
               <li key={page}>

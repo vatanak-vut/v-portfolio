@@ -1,16 +1,44 @@
-# React + Vite
+# Vatanak Vut | Backend Developer Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal portfolio of Vatanak Vut, a Computer Science and Engineering student at the Royal University of Phnom Penh focused on Java backend development.
 
-Currently, two official plugins are available:
+**Live site:** https://v-portfolio-xi.vercel.app/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- React 19 and JavaScript (JSX)
+- Vite 8
+- Plain CSS with design tokens
+- Node's built-in test runner and Playwright (Microsoft Edge)
+- Vercel hosting
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run locally
 
-## Expanding the ESLint configuration
+Requires Node 24.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```sh
+npm ci
+npm run dev
+```
+
+The development server runs at http://localhost:3000.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run lint` | Check the code with ESLint |
+| `npm test` | Run all tests (browser tests need Microsoft Edge) |
+| `npm run build` | Create the production build in `dist/` |
+| `npm run preview` | Serve the production build locally |
+
+## Project structure
+
+- `src/data/`: page copy, contact links, and project records
+- `src/components/` and `src/pages/`: interface components and pages
+- `scripts/static-route-shells.js`: writes an HTML file per route, page metadata, `sitemap.xml`, and `robots.txt` at build time
+- `tests/`: content, component, deployment, and browser tests
+
+A project appears on the site only when its record in `src/data/projectsContent.js` has both `approved` and `published` set to `true`. Invalid published records fail the build.
+
+## License
+
+See [LICENSE](LICENSE). The Anton font in `src/assets/fonts/` is licensed separately under the [SIL Open Font License](src/assets/fonts/anton-OFL.txt).

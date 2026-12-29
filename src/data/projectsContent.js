@@ -33,7 +33,45 @@ import { parseProjectDate } from '../utils/projectDates.js'
  */
 
 /** @type {PortfolioProject[]} */
-export const projects = []
+export const projects = [
+  {
+    id: 'room-booking-api',
+    slug: 'room-booking-api',
+    title: 'Room Booking API',
+    description: 'Spring Boot API and phone-first web page for booking meeting rooms at Scholarar, with database-level protection against double bookings.',
+    approved: true,
+    published: true,
+    overview: 'A meeting room booking system for Scholarar, designed to replace booking rooms in a Telegram group chat. Staff see every room\'s free times on a phone, book in a short form, and the Telegram group is updated automatically. Version 1 is built and tested. Limiting repeated wrong logins and going live are the next steps.',
+    problem: 'Rooms were booked by posting in a Telegram group. It was hard to see which rooms were free, and nothing stopped two people from booking the same room at the same time.',
+    solution: 'A REST API holds the booking rules and the schedule, and a mobile web page shows free and booked times for each room. A Telegram bot posts every new, changed, or cancelled booking, plus the day\'s schedule at 07:30 on open days, so the team can keep following along in the group.',
+    features: [
+      'Day view of free and booked times for every room, with a search for rooms free at a chosen time',
+      'Create, edit, and cancel bookings, with ownership rules for members and admins',
+      'Booking rules for office hours, 30-minute steps, a 2-hour limit, 30 days ahead, and room capacity',
+      'JWT login with member and admin roles, and admin endpoints for rooms and users',
+      'Telegram posts for booking changes and a daily morning schedule',
+    ],
+    implementation: 'Built with Java 21 and Spring Boot. Flyway manages the PostgreSQL schema, and Hibernate only validates it. Booking rules live in plain Java classes with settings in one configuration file, so they can be tested without a database. Integration tests run against a real PostgreSQL database in Testcontainers, and GitHub Actions runs the full test suite on every push to main.',
+    architecture: 'One Spring Boot application serves both the web page and the API. Code is grouped by feature: auth, booking, room, user, and notification. Each request is authenticated with a JWT, checked against the booking rules, and saved in PostgreSQL. Notifications run separately after the transaction commits.',
+    decisions: [
+      { title: 'Let the database have the final say on double bookings', rationale: 'The service checks for overlaps first to give a helpful message, but two requests can pass that check at the same moment. A PostgreSQL exclusion constraint on the room and time range refuses the second one, and the API returns a clear "already booked" error.' },
+      { title: 'Send Telegram messages only after the commit', rationale: 'Messages are sent in the background once the booking is saved. A refused booking is never announced, and a Telegram failure never blocks a booking.' },
+      { title: 'Read the user\'s role from the database on every request', rationale: 'Login tokens last 30 days. Looking up the user each time means a role change or a deactivated account takes effect immediately, at the cost of one extra query.' },
+      { title: 'Detect edits made from an old copy', rationale: 'Each booking has a version number that the client sends back. If someone else changed the booking first, the API refuses the edit instead of overwriting their change.' },
+    ],
+    technologies: ['Java 21', 'Spring Boot', 'Spring Security', 'JWT', 'Spring Data JPA', 'PostgreSQL', 'Flyway', 'Docker Compose', 'JUnit', 'Testcontainers', 'GitHub Actions', 'Telegram Bot API'],
+    gallery: [
+      { src: 'src/assets/projects/room-booking-api/day-view.png', alt: 'Day view on a phone listing three meeting rooms with their free and booked times and Book links', caption: 'Day view: free and booked times for each room. Names and bookings are made up.', category: 'screenshot' },
+      { src: 'src/assets/projects/room-booking-api/booking-form.png', alt: 'Booking form on a phone with start and end times, purpose, number of people, and who the booking is for', caption: 'Booking form for a free time.', category: 'screenshot' },
+      { src: 'src/assets/projects/room-booking-api/login.png', alt: 'Login page on a phone with the robot logo', caption: 'Staff login.', category: 'screenshot' },
+      { src: 'src/assets/projects/room-booking-api/architecture.svg', alt: 'Architecture diagram: a phone web page calls the Spring Boot API, which checks the JWT, applies booking rules, and saves to PostgreSQL. After the commit, notifications go to a Telegram group.', caption: 'How a booking moves through the system.', category: 'architecture' },
+    ],
+    links: [
+      { type: 'repository', label: 'View code on GitHub', href: 'https://github.com/vatanak-vut/room-booking-api' },
+    ],
+    developmentStatus: 'Version 1 built, not live yet',
+  },
+]
 
 const nonEmpty = (value) => typeof value === 'string' && value.trim().length > 0
 

@@ -95,10 +95,10 @@ test('production build emits route shells and no template assets', async () => {
   const index = await readFile(path.join(productionDist, 'index.html'), 'utf8')
   assert.ok(files.includes('404.html'))
   assert.ok(files.includes('projects/index.html'))
-  assert.deepEqual(files.filter((file) => file.startsWith('projects/') && file !== 'projects/index.html'), [],
-    'the empty production collection must not emit project detail shells')
+  assert.deepEqual(files.filter((file) => file.startsWith('projects/') && file !== 'projects/index.html'), ['projects/room-booking-api/index.html'],
+    'only approved and published projects emit detail shells')
   const assetTags = (html) => html.match(/^\s*<(?:script|link)\b[^>]*"\/assets\/[^>]+>.*$/gm)
-  for (const shell of ['404.html', 'projects/index.html']) {
+  for (const shell of ['404.html', 'projects/index.html', 'projects/room-booking-api/index.html']) {
     const html = await readFile(path.join(productionDist, shell), 'utf8')
     assert.deepEqual(assetTags(html), assetTags(index), `${shell} uses the same bundle as Home`)
   }
@@ -114,6 +114,7 @@ test('indexable shells have matching canonical and Open Graph URLs', async () =>
   for (const [directory, file, pathname] of [
     [productionDist, 'index.html', '/'],
     [productionDist, 'projects/index.html', '/projects'],
+    [productionDist, 'projects/room-booking-api/index.html', '/projects/room-booking-api'],
     [fixtureDist, 'projects/fixture-published/index.html', '/projects/fixture-published'],
   ]) {
     const html = await readFile(path.join(directory, file), 'utf8')
@@ -125,9 +126,35 @@ test('indexable shells have matching canonical and Open Graph URLs', async () =>
   assert.doesNotMatch(notFound, /rel="canonical"|property="og:url"/)
 })
 
+test('each route shell has its own title and description', async () => {
+  const siteTitle = 'Vatanak Vut | Backend Developer Portfolio'
+  const special = 'A "quoted" <tag> & $& text'
+  const specialDist = await buildInto({
+    configFile: false,
+    plugins: [react(), staticRouteShells([{ ...fixtureProjects[0], title: special, description: special }])],
+  })
+  const escaped = 'A &quot;quoted&quot; &lt;tag&gt; &amp; $&amp; text'
+  for (const [directory, file, title, description] of [
+    [productionDist, 'projects/index.html', 'Projects', /^Projects by Vatanak Vut/],
+    [productionDist, '404.html', 'Page not found', /^Portfolio of Vatanak Vut/],
+    [productionDist, 'projects/room-booking-api/index.html', 'Room Booking API', /^Spring Boot API and phone-first web page/],
+    [fixtureDist, 'projects/fixture-published/index.html', 'Fixture Published Project', /^Temporary test fixture card description\.$/],
+    [specialDist, 'projects/fixture-published/index.html', escaped, { test: (value) => value === escaped }],
+  ]) {
+    const html = await readFile(path.join(directory, file), 'utf8')
+    const content = (name) => [...html.matchAll(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`, 'g'))].map((match) => match[1])
+    assert.deepEqual([...html.matchAll(/<title>([^<]*)<\/title>/g)].map((match) => match[1]), [`${title} | ${siteTitle}`], file)
+    for (const name of ['og:title', 'twitter:title']) assert.deepEqual(content(name), [`${title} | ${siteTitle}`], `${file} ${name}`)
+    for (const name of ['description', 'og:description', 'twitter:description']) {
+      assert.equal(content(name).length, 1, `${file} ${name}`)
+      assert.ok(description.test(content(name)[0]), `${file} ${name}`)
+    }
+  }
+})
+
 test('crawler files reference only canonical indexable routes', async () => {
   for (const [directory, routePaths] of [
-    [productionDist, ['/', '/projects']],
+    [productionDist, ['/', '/projects', '/projects/room-booking-api']],
     [fixtureDist, ['/', '/projects', '/projects/fixture-published']],
   ]) {
     const robots = await readFile(path.join(directory, 'robots.txt'), 'utf8')
@@ -191,7 +218,10 @@ test('built HTML and CSS stay within the Content Security Policy', async () => {
   }
   for (const file of files.filter((name) => name.endsWith('.css'))) {
     const css = await readFile(path.join(productionDist, file), 'utf8')
-    assert.doesNotMatch(css, /@import|@font-face/)
+    assert.doesNotMatch(css, /@import/)
+    for (const [fontFace] of css.matchAll(/@font-face\s*\{[^}]*\}/g)) {
+      assert.match(fontFace, /url\(\s*["']?\/assets\/[^"')]+\.woff2/, 'fonts are self-hosted WOFF2 files')
+    }
     for (const [, target] of css.matchAll(/url\(\s*["']?([^"')]+)/g)) {
       assert.ok(target.startsWith('data:') || target.startsWith('/') || target.startsWith('#') || target.startsWith('%23'), `CSS url ${target.slice(0, 40)}`)
     }

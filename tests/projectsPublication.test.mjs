@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import path from 'node:path'
 import { after, before, test } from 'node:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -11,6 +12,11 @@ let ProjectsPage
 before(async () => {
   viteServer = await createServer({
     configFile: 'vite.config.js',
+    plugins: [{
+      name: 'empty-projects',
+      enforce: 'pre',
+      resolveId: (source) => (source.includes('projectsContent.js') ? path.resolve(import.meta.dirname, 'fixtures/emptyProjectsContent.js') : null),
+    }],
     server: { middlewareMode: true, hmr: false, ws: false },
     logLevel: 'error',
   })

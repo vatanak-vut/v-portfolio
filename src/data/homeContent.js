@@ -50,6 +50,17 @@ export const heroData = {
   ],
 }
 
+// Replaces the hero's secondary action and fills the CTA's once a project is published.
+export const projectsAction = {
+  label: 'VIEW MY PROJECTS',
+  href: '/projects',
+}
+
+export const featuredProjectsData = {
+  heading: 'Featured projects',
+  allProjectsLabel: 'View all projects',
+}
+
 export const aboutData = {
   badge: 'ABOUT ME',
   statementStart: 'Computer Science student passionate about building ',
@@ -126,7 +137,7 @@ export const ctaData = {
     label: 'GET IN TOUCH',
     href: '#contact',
   },
-  // Optional; omitted while /projects has no published projects.
+  // HomePage supplies projectsAction once a project is published.
   secondaryAction: null,
 }
 

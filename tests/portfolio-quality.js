@@ -2,21 +2,28 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 const viewports = [[390, 844], [390, 440], [768, 1024], [1440, 900], [2650, 1440]]
+// Home with a published project: Featured projects renders and the menu has all six links.
+const homeWithProjects = ['/', 'home', '/', true]
+// The third value is the current navigation link; Projects is absent while nothing is published.
 const routes = [
   ['/', 'home', '/', false],
-  ['/projects', 'projects', '/projects', false],
+  ['/projects', 'projects', null, false],
   ['/projects', 'projects', '/projects', true],
   ['/projects/fixture-published', 'project-detail', null, true],
-  ['/games', 'projects', '/projects', false],
+  ['/games', 'projects', null, false],
   ['/unknown-route', 'not-found', null, false],
   ['/projects/missing', 'not-found', null, true],
   ['/projects/fixture-unpublished', 'not-found', null, true],
   ['/projects/fixture-unapproved', 'not-found', null, true],
   ['/projects/fixture-published', 'not-found', null, false],
+  homeWithProjects,
+  ['/', 'home', '/', 'production'],
+  ['/projects', 'projects', '/projects', 'production'],
+  ['/projects/room-booking-api', 'project-detail', null, 'production'],
 ]
 
 async function visit(page, env, [path, layout, , useFixtures]) {
-  const origin = useFixtures ? env.origin : env.productionOrigin
+  const origin = useFixtures === 'production' ? env.productionOrigin : useFixtures ? env.origin : env.emptyOrigin
   await page.goto(origin + path)
   if (path === '/games') await page.waitForURL(origin + '/projects')
   await page.locator('.page--' + layout).waitFor()
@@ -112,7 +119,7 @@ async function checkFooterAndCurrentPage(page, current) {
     element === document.activeElement && element.matches(':focus-visible')))
 }
 
-async function checkOpenMenu(page, height, scrollable) {
+async function checkOpenMenu(page, height, scrollable, linkCount = 6) {
   const toggle = page.locator('.site-nav__toggle')
   const panel = page.locator('#primary-navigation-list')
   assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
@@ -134,7 +141,7 @@ async function checkOpenMenu(page, height, scrollable) {
   if (scrollable !== undefined) assert.equal(geometry.scrollable, scrollable)
 
   const links = await panel.getByRole('link').all()
-  assert.equal(links.length, 6)
+  assert.equal(links.length, linkCount)
   for (const link of links) {
     await page.keyboard.press('Tab')
     assert.ok(await link.evaluate((element) => {
@@ -180,10 +187,10 @@ async function closeMenuWithEscape(page) {
   assert.ok(await toggle.evaluate((element) => element === document.activeElement))
 }
 
-async function checkMenu(page, height, scrollable = height <= 390) {
+async function checkMenu(page, height, scrollable = height <= 390, linkCount = 6) {
   await page.locator('.site-nav__toggle').focus()
   await page.keyboard.press('Space')
-  await checkOpenMenu(page, height, scrollable)
+  await checkOpenMenu(page, height, scrollable, linkCount)
   await closeMenuWithEscape(page)
   await page.keyboard.press('Enter')
   await page.locator('#primary-navigation-list').getByRole('link', { name: 'Contact' }).focus()
@@ -269,7 +276,7 @@ export function registerPortfolioQualityTests(getEnvironment) {
           await visit(page, env, route)
           await page.addStyleTag({ content: 'html { font-size: ' + scale + '%; }' })
           await checkReflow(page)
-          if (route === routes[0]) await checkMenu(page, 440, true)
+          if (route === homeWithProjects) await checkMenu(page, 440, true)
           if (route[3] && (route[1] === 'projects' || route[1] === 'project-detail')) {
             // Stress unbroken content at the rendered fixture surface without changing fixture records.
             const stressText = 'LongUnbrokenFixtureText'.repeat(4)
@@ -290,7 +297,7 @@ export function registerPortfolioQualityTests(getEnvironment) {
       const env = getEnvironment()
       const page = await env.browser.newPage({ viewport: { width: 390, height }, reducedMotion: 'reduce' })
       try {
-        await visit(page, env, routes[0])
+        await visit(page, env, homeWithProjects)
         await checkMenu(page, height)
       } finally {
         await page.close()
@@ -303,7 +310,7 @@ export function registerPortfolioQualityTests(getEnvironment) {
       const env = getEnvironment()
       const page = await env.browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
       try {
-        await visit(page, env, routes[0])
+        await visit(page, env, homeWithProjects)
         await page.addStyleTag({ content: 'html { font-size: 200%; }' })
         const toggle = page.locator('.site-nav__toggle')
         await toggle.focus()
@@ -333,7 +340,7 @@ export function registerPortfolioQualityTests(getEnvironment) {
       const env = getEnvironment()
       const page = await env.browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
       try {
-        await visit(page, env, routes[0])
+        await visit(page, env, homeWithProjects)
         if (scale === 200) await page.addStyleTag({ content: 'html { font-size: 200%; }' })
 
         const toggle = page.locator('.site-nav__toggle')
@@ -381,6 +388,17 @@ export function registerPortfolioQualityTests(getEnvironment) {
       }
     })
   }
+
+  test('Phase 11 short menu without published projects', async () => {
+    const env = getEnvironment()
+    const page = await env.browser.newPage({ viewport: { width: 390, height: 320 }, reducedMotion: 'reduce' })
+    try {
+      await visit(page, env, routes[0])
+      await checkMenu(page, 320, true, 5)
+    } finally {
+      await page.close()
+    }
+  })
 
   test('Phase 11 hero selection in forced colors', async () => {
     const env = getEnvironment()

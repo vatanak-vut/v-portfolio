@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" font-family="Consolas, Menlo, 'Liberation Mono', monospace" font-size="21" fill="#0f0f11">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+  <rect width="960" height="640" fill="#f3f2ea"/>
+  <g stroke="#0f0f11" stroke-width="4">
+    <rect x="40" y="40" width="250" height="120" fill="#d6fc00"/>
+    <rect x="400" y="40" width="520" height="400" fill="#fbfaf5"/>
+    <rect x="430" y="110" width="460" height="82" fill="#fd6817"/>
+    <rect x="430" y="222" width="460" height="82" fill="#d6fc00"/>
+    <rect x="430" y="334" width="460" height="82" fill="#fbfaf5"/>
+    <rect x="400" y="510" width="520" height="100" fill="#0a2bb5"/>
+    <rect x="40" y="315" width="250" height="120" fill="#fc03c2"/>
+  </g>
+  <g stroke="#0f0f11" stroke-width="4" fill="none" marker-end="url(#arrow)">
+    <path d="M292 100H396"/>
+    <path d="M660 194V218"/>
+    <path d="M660 306V330"/>
+    <path d="M800 442V506"/>
+    <path d="M428 375H294"/>
+  </g>
+  <g font-weight="700">
+    <text x="60" y="92">Phone web page</text>
+    <text x="430" y="84" font-size="24">Spring Boot API</text>
+    <text x="450" y="145">Spring Security</text>
+    <text x="450" y="257">Booking service and rules</text>
+    <text x="450" y="369">Notifications</text>
+    <text x="420" y="553" fill="#fbfaf5">PostgreSQL</text>
+    <text x="60" y="367">Telegram group</text>
+  </g>
+  <g font-size="19">
+    <text x="60" y="124">Staff book rooms</text>
+    <text x="450" y="173">JWT check, role from database</text>
+    <text x="450" y="285">Hours, length, seats, overlap</text>
+    <text x="450" y="397">After commit, in the background</text>
+    <text x="420" y="584" fill="#fbfaf5">Constraint refuses overlapping bookings</text>
+    <text x="60" y="399">Changes, 07:30 post</text>
+  </g>
+</svg>
