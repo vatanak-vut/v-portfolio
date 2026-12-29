@@ -337,6 +337,8 @@
   position: relative;
   min-height: clamp(22rem, 34vw, 30rem);
   display: grid;
+  /* Keep the collage's min-height and aspect-ratio from widening the column. */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
 }
 
@@ -353,8 +355,8 @@
 
 .hero__starburst {
   position: absolute;
-  top: 32%;
-  right: -0.5rem;
+  top: 71%;
+  right: 1.5rem;
   width: 3rem;
   height: 3rem;
   color: var(--color-orange);
@@ -394,7 +396,8 @@
 .hero__collage {
   position: relative;
   width: 100%;
-  min-height: clamp(20rem, 32vw, 27rem);
+  /* Tall enough to keep the key lines of every card clear of its neighbours. */
+  min-height: 31rem;
 }
 
 .hero__frame {
@@ -421,15 +424,15 @@
 }
 
 .hero__frame--2 {
-  top: 28%;
-  right: 3%;
+  top: 31%;
+  right: 1%;
   transform: rotate(3.5deg);
   z-index: 1;
 }
 
 .hero__frame--3 {
   bottom: 0.75rem;
-  left: 12%;
+  left: 6%;
   transform: rotate(-2deg);
   z-index: 3;
 }
@@ -457,6 +460,14 @@
   letter-spacing: 0.08em;
   max-width: calc(100% - 1.5rem);
   text-align: left;
+}
+
+/* The third card covers this card's lower left corner. */
+.hero__frame--2 .hero__frame-tag {
+  top: -0.75rem;
+  right: 0.75rem;
+  bottom: auto;
+  left: auto;
 }
 
 .hero__frame.is-active .hero__frame-tag {
@@ -541,6 +552,23 @@
   .slider-bar.is-active::before {
     border-width: 4px;
   }
+}
+
+.hero__slider-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.hero__project-link {
+  padding-block: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.hero__project-link:active {
+  text-decoration-thickness: 2px;
 }
 
 .hero__slider-meta {
@@ -1424,6 +1452,7 @@
 
   .hero__collage {
     max-width: 34rem;
+    min-height: 34rem;
     margin-inline: auto;
   }
 
@@ -1505,7 +1534,9 @@
   }
 
   .hero__collage {
-    min-height: 19rem;
+    max-width: 26rem;
+    min-height: 26rem;
+    aspect-ratio: 21 / 25;
   }
 
   .stat-banner__detail {
@@ -1513,7 +1544,7 @@
   }
 
   .hero__frame {
-    width: 68%;
+    width: 66%;
   }
 
   .hero__starburst {

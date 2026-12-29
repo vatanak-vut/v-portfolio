@@ -11,11 +11,12 @@ export function HomePage() {
   const publishedProjects = getPublishedProjects()
   const hasProjects = publishedProjects.length > 0
   const hero = hasProjects ? { ...heroData, secondaryCta: projectsAction } : heroData
+  const heroProject = publishedProjects.find(({ slug }) => slug === heroData.projectSlug)
   const cta = hasProjects ? { ...ctaData, secondaryAction: projectsAction } : ctaData
 
   return (
     <main id="main-content" tabIndex={-1} className="page page--home">
-      <HeroSection data={hero} />
+      <HeroSection data={hero} projectHref={heroProject && `/projects/${heroProject.slug}`} />
       <AboutSection data={aboutData} />
       <FeaturedProjects projects={publishedProjects} data={featuredProjectsData} />
       <TechnologySection data={technologyData} />

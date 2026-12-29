@@ -1,5 +1,8 @@
 import apiLayersImg from '../assets/illustrations/api-layers.svg'
 import backendArchitectureImg from '../assets/illustrations/backend-architecture.svg'
+import bookingArchitectureImg from '../assets/illustrations/booking-architecture.svg'
+import bookingConflictImg from '../assets/illustrations/booking-conflict.svg'
+import bookingConstraintImg from '../assets/illustrations/booking-constraint.svg'
 import dataModulesImg from '../assets/illustrations/data-modules.svg'
 
 export const announcementData = {
@@ -25,27 +28,30 @@ export const heroData = {
     label: 'VIEW MY EXPERIENCE',
     href: '#timeline',
   },
+  // The slides show this project; HomePage links to it while it is published.
+  projectSlug: 'room-booking-api',
+  projectLinkLabel: 'See the project',
   slides: [
     {
       id: '01',
-      tag: '01 · BACKEND ARCHITECTURE',
-      image: backendArchitectureImg,
-      alt: 'Portfolio-owned geometric schematic representing backend service architecture',
-      caption: 'Exploring how backend services are structured and connected.',
+      tag: '01 · ARCHITECTURE',
+      image: bookingArchitectureImg,
+      alt: 'Diagram: a web page calls a Spring Boot API, which saves to PostgreSQL and posts to Telegram after the commit',
+      caption: 'Room Booking: each booking is saved first, then posted to Telegram.',
     },
     {
       id: '02',
-      tag: '02 · API DEVELOPMENT',
-      image: apiLayersImg,
-      alt: 'Portfolio-owned geometric schematic representing layered API endpoints',
-      caption: 'Exploring REST API design and communication between services.',
+      tag: '02 · API',
+      image: bookingConflictImg,
+      alt: 'POST /api/bookings answered with 409 Conflict and the code ROOM_ALREADY_BOOKED',
+      caption: 'Two people book the same room: the second gets a clear 409 error.',
     },
     {
       id: '03',
-      tag: '03 · DATABASE DESIGN',
-      image: dataModulesImg,
-      alt: 'Portfolio-owned geometric schematic representing modular data storage',
-      caption: 'Exploring database structure, relationships, and data flow.',
+      tag: '03 · DATABASE',
+      image: bookingConstraintImg,
+      alt: 'PostgreSQL exclusion constraint that refuses two bookings for the same room at overlapping times',
+      caption: 'A PostgreSQL rule refuses overlapping bookings, even at the same moment.',
     },
   ],
 }

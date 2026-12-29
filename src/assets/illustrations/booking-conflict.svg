@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" font-family="Consolas, Menlo, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-weight="700" font-size="25">
+  <rect width="480" height="300" fill="#0a2bb5"/>
+  <path d="M0 62H480" stroke="#fbfaf5" stroke-width="3"/>
+  <text x="36" y="122" fill="#fbfaf5"><tspan fill="#d6fc00">POST</tspan> /api/bookings</text>
+  <rect x="34" y="140" width="216" height="42" fill="#fc03c2"/>
+  <text x="46" y="170" fill="#0f0f11">409 Conflict</text>
+  <text x="36" y="217" fill="#fbfaf5">"ROOM_ALREADY_BOOKED"</text>
+</svg>

@@ -12,7 +12,7 @@ function StarburstOrange() {
   )
 }
 
-export function HeroSection({ data }) {
+export function HeroSection({ data, projectHref }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const slides = data.slides
   const totalSlides = slides.length
@@ -139,12 +139,19 @@ export function HeroSection({ data }) {
           </button>
         </div>
 
-        <p className="hero__slider-meta" aria-live="polite">
-          <span className="hero__slider-caption">{activeSlide.caption}</span>
-          <span className="hero__slider-counter">
-            {activeSlide.id} / {String(totalSlides).padStart(2, '0')}
-          </span>
-        </p>
+        <div className="hero__slider-info">
+          <p className="hero__slider-meta" aria-live="polite">
+            <span className="hero__slider-caption">{activeSlide.caption}</span>
+            <span className="hero__slider-counter">
+              {activeSlide.id} / {String(totalSlides).padStart(2, '0')}
+            </span>
+          </p>
+          {projectHref ? (
+            <a className="hero__project-link" href={projectHref}>
+              {data.projectLinkLabel} <span aria-hidden="true">→</span>
+            </a>
+          ) : null}
+        </div>
       </div>
     </section>
   )

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" font-family="Consolas, Menlo, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-weight="700" font-size="23">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fbfaf5"/></marker></defs>
+  <rect width="480" height="300" fill="#0f0f11"/>
+  <g stroke="#fbfaf5" stroke-width="3">
+    <rect x="22" y="30" width="168" height="72" fill="#0a2bb5"/>
+    <rect x="270" y="30" width="188" height="72" fill="#d6fc00"/>
+    <rect x="270" y="172" width="188" height="72" fill="#fd6817"/>
+    <rect x="22" y="172" width="168" height="72" fill="#fbfaf5"/>
+  </g>
+  <g stroke="#fbfaf5" stroke-width="4" fill="none" marker-end="url(#a)">
+    <path d="M192 66H264"/><path d="M400 104V166"/><path d="M310 104V140H106V166"/>
+  </g>
+  <g text-anchor="middle" fill="#0f0f11">
+    <text x="106" y="74" fill="#fbfaf5">Web page</text>
+    <text x="364" y="74">Spring Boot</text>
+    <text x="364" y="216">PostgreSQL</text>
+    <text x="106" y="216">Telegram</text>
+    <text x="204" y="130" fill="#d6fc00" font-size="19">after commit</text>
+  </g>
+</svg>

@@ -368,6 +368,7 @@ for (const width of [390, 768, 1440, 2650]) {
         base: emptyOrigin,
         inspect: async (page) => {
           assert.equal(await page.locator('.featured-projects').count(), 0)
+          assert.equal(await page.locator('a[href^="/projects/"]').count(), 0, 'no links to unpublished projects')
           assert.deepEqual(await projectLinks(page), [], `${path} links to an empty Projects page`)
           if (path === '/') assert.equal(await page.locator('.hero__actions a[href="#timeline"]').count(), 1)
           if (path === '/unknown-route') assert.equal(await page.getByRole('link', { name: 'Back to Home' }).getAttribute('href'), '/')
@@ -384,6 +385,10 @@ for (const width of [390, 768, 1440, 2650]) {
       await checkRoute(base, base === '/' ? /VATANAK VUT/ : 'Projects', width, {
         base: productionOrigin,
         inspect: async (page) => {
+          if (base === '/') {
+            const link = page.locator('.hero').getByRole('link', { name: 'See the project' })
+            assert.equal(await link.getAttribute('href'), '/projects/room-booking-api')
+          }
           for (const { title, slug, gallery } of published) {
             const card = page.locator('article.project-card', { has: page.getByRole('heading', { name: title }) })
             await assertImageLoaded(card.locator('img'), gallery.find((item) => item.category === 'screenshot').alt)

@@ -4,7 +4,8 @@ Bundled assets live in `src/assets/`, where Vite adds a content hash to each fil
 
 | Asset | Source |
 | --- | --- |
-| `src/assets/illustrations/*.svg` | Original diagrams drawn for this portfolio. They are decorative and do not document a real system. |
+| `src/assets/illustrations/booking-*.svg` | Hero cards drawn for this portfolio from the code of [room-booking-api](https://github.com/vatanak-vut/room-booking-api) |
+| Other `src/assets/illustrations/*.svg` | Original decorative diagrams that do not document a real system |
 | `src/assets/textures/paper-grain.svg` | Original background texture |
 | `src/assets/projects/room-booking-api/*.png` | Screenshots from the [room-booking-api](https://github.com/vatanak-vut/room-booking-api) repository, with made-up names and bookings |
 | `src/assets/projects/room-booking-api/architecture.svg` | Diagram drawn for this portfolio |
