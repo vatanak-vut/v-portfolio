@@ -388,6 +388,8 @@ for (const width of [390, 768, 1440, 2650]) {
           if (base === '/') {
             const link = page.locator('.hero').getByRole('link', { name: 'See the project' })
             assert.equal(await link.getAttribute('href'), '/projects/room-booking-api')
+            assert.match(await page.locator('.hero__actions').getByRole('link', { name: 'View resume' }).getAttribute('href'), /\.pdf$/)
+            assert.equal(await page.locator('#technology + #timeline + .cta-section').count(), 1)
           }
           for (const { title, slug, gallery } of published) {
             const card = page.locator('article.project-card', { has: page.getByRole('heading', { name: title }) })

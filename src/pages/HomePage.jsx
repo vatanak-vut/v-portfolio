@@ -20,8 +20,8 @@ export function HomePage() {
       <AboutSection data={aboutData} />
       <FeaturedProjects projects={publishedProjects} data={featuredProjectsData} />
       <TechnologySection data={technologyData} />
-      <CtaSection data={cta} />
       <TimelineSection data={timelineData} />
+      <CtaSection data={cta} />
     </main>
   )
 }

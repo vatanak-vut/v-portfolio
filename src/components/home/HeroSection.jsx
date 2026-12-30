@@ -63,9 +63,10 @@ export function HeroSection({ data, projectHref }) {
           </p>
 
           <div className="hero__actions">
-            <Button href={data.primaryCta.href} variant="lime">
+            <Button href={data.primaryCta.href} variant="lime" target="_blank" rel="noopener noreferrer">
               <span>{data.primaryCta.label}</span>
-              <span aria-hidden="true">→</span>
+              <span aria-hidden="true">↗</span>
+              <span className="visually-hidden"> (opens in a new tab)</span>
             </Button>
             <Button href={data.secondaryCta.href} variant="outline">
               <span>{data.secondaryCta.label}</span>

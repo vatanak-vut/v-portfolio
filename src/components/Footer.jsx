@@ -62,7 +62,7 @@ export function Footer() {
                 <li><a href="/">Home</a></li>
                 <li><a href="/#about">About</a></li>
                 <li><a href="/#technology">Stack</a></li>
-                <li><a href="/#timeline">Timeline</a></li>
+                <li><a href="/#timeline">Experience &amp; Education</a></li>
                 {hasProjects ? <li><a href="/projects">Projects</a></li> : null}
               </ul>
             </div>

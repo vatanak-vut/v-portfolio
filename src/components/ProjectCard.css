@@ -96,11 +96,41 @@
 }
 
 .project-card__detail-link {
+  display: inline-flex;
   width: fit-content;
+  min-height: 2.75rem;
+  align-items: center;
   font-size: 0.8rem;
   font-weight: 700;
 }
 
 .project-card__detail-link:active {
   text-decoration-thickness: 2px;
+}
+
+/* A single project stays readable on tablets and uses the full width on
+   desktop, with its image beside the text. */
+.project-card:only-child {
+  max-width: 40rem;
+}
+
+@media (min-width: 64rem) {
+  .project-card:only-child {
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .project-card:only-child .project-card__media {
+    align-self: start;
+  }
+
+  .project-card:only-child .project-card__media + .project-card__body {
+    align-content: center;
+    border-left: var(--border-strong);
+  }
+
+  .project-card:only-child .project-card__body:first-child {
+    grid-column: 1 / -1;
+  }
 }

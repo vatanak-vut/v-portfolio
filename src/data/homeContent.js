@@ -22,8 +22,8 @@ export const heroData = {
     { text: 'REST APIs, databases, and reliable backend systems.', highlight: true },
   ],
   primaryCta: {
-    label: 'EXPLORE MY SKILLS',
-    href: '#technology',
+    label: 'VIEW RESUME',
+    href: resumeHref,
   },
   secondaryCta: {
     label: 'VIEW MY EXPERIENCE',
