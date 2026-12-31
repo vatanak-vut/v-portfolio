@@ -3,7 +3,7 @@ import path from 'node:path'
 import { getPublishedProjects, projects as productionProjects } from '../src/data/projectsContent.js'
 import { formatPageTitle } from '../src/utils/siteMetadata.js'
 
-const productionUrl = 'https://v-portfolio-xi.vercel.app/'
+const productionUrl = 'https://vatanak-backend.vercel.app/'
 const socialImageUrl = new URL('social-card.png', productionUrl).href
 const socialImageAlt = 'Lowercase v beside Vatanak Vut | Backend Developer Portfolio'
 

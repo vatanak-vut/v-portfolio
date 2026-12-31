@@ -11,7 +11,7 @@ import { routeShellPaths, staticRouteShells } from '../scripts/static-route-shel
 import { projects as fixtureProjects } from './fixtures/projectsContent.js'
 
 const root = path.resolve(import.meta.dirname, '..')
-const productionUrl = 'https://v-portfolio-xi.vercel.app/'
+const productionUrl = 'https://vatanak-backend.vercel.app/'
 const vercel = JSON.parse(await readFile(path.join(root, 'vercel.json'), 'utf8'))
 const packageJson = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'))
 const packageLock = JSON.parse(await readFile(path.join(root, 'package-lock.json'), 'utf8'))

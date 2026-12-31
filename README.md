@@ -2,7 +2,7 @@
 
 Personal portfolio of Vatanak Vut, a Computer Science and Engineering student at the Royal University of Phnom Penh focused on Java backend development.
 
-**Live site:** https://v-portfolio-xi.vercel.app/
+**Live site:** https://vatanak-backend.vercel.app/
 
 ![Portfolio homepage with the heading Vatanak Vut, Backend Developer](docs/images/homepage.png)
 
